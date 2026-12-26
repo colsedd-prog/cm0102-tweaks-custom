@@ -1,0 +1,26 @@
+name: Build CM0102 Rust Tweaks
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust (32-bit Windows MSVC)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: i686-pc-windows-msvc
+
+      - name: Build ddraw.dll
+        run: cargo build --release --target i686-pc-windows-msvc
+
+      - name: Upload ddraw.dll
+        uses: actions/upload-artifact@v4
+        with:
+          name: cm0102-tweaks-ddraw
+          path: target/i686-pc-windows-msvc/release/ddraw.dll
