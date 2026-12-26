@@ -1,4 +1,4 @@
-name: Build CM0102 Rust Tweaks
+name: Build Full CM0102 Rust Tweaks 1.13
 
 on:
   push:
@@ -16,11 +16,18 @@ jobs:
         with:
           targets: i686-pc-windows-msvc
 
-      - name: Build ddraw.dll
+      - name: Build ddraw.dll (32-bit)
         run: cargo build --release --target i686-pc-windows-msvc
 
-      - name: Upload ddraw.dll
+      - name: Build tweaks-config.exe (32-bit)
+        working-directory: configurador
+        run: cargo build --release --target i686-pc-windows-msvc
+
+      - name: Package full release zip
+        run: python tools/pacote.py
+
+      - name: Upload full release package
         uses: actions/upload-artifact@v4
         with:
-          name: cm0102-tweaks-ddraw
-          path: target/i686-pc-windows-msvc/release/ddraw.dll
+          name: CM0102-Rust-Tweaks-1.13-Win8.1
+          path: target/pacote/CM0102-Rust-Tweaks-1.13.zip

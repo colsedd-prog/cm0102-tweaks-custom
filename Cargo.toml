@@ -13,3 +13,6 @@ path = "src/lib.rs"
 [profile.release]
 panic = "abort"
 opt-level = 2
+
+[build-dependencies]
+thunk-rs = "0.2"

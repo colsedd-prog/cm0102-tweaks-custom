@@ -2,7 +2,7 @@
 name = "configurador"
 version = "1.13.0"
 edition = "2021"
-description = "CM0102-Rust-Tweaks: o configurador do tweaks.cfg (um exe sÃ³)"
+description = "CM0102-Rust-Tweaks: o configurador do tweaks.cfg (um exe só)"
 publish = false
 
 [[bin]]
@@ -17,4 +17,5 @@ rfd = { version = "0.15", default-features = false }
 opt-level = 2
 
 [build-dependencies]
+thunk-rs = "0.2"
 winresource = "0.1"
