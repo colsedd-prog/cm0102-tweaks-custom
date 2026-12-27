@@ -123,6 +123,7 @@ No `tweaks.cfg`, ou na aba **Empréstimos e trava** do configurador. Sem `tweaks
 | `loan_youth_demand` | 3 | 1 | a nota do jovem que jogaria ali, na escolha do alvo da vaga de empréstimo |
 | `loan_unhappiness` | 30 | 0 | a felicidade que o titular barrado perde |
 | `loan_unhappiness_gap` | 1000 | sem a regra | quanto maior (reputação) o clube que pede precisa ser |
+| `loan_human_any` | off (ligado no `tweaks.cfg` deste pacote) | off | o pedido de empréstimo de um clube humano é aceito pelo dono da IA e pelo jogador; vale também com `loans = off` |
 | `budget_caps` | off | original | off = nenhuma nação com a verba comprimida |
 
 Com `log = 1`, a linha `tick` do `tweaks.log` traz, a cada mês do jogo:

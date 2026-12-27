@@ -123,6 +123,7 @@ In `tweaks.cfg`, or in the configurator's **Loans & budget brake** tab. Without 
 | `loan_youth_demand` | 3 | 1 | the score of a youngster who'd play there, when picking a loan slot's target |
 | `loan_unhappiness` | 30 | 0 | the happiness the blocked starter loses |
 | `loan_unhappiness_gap` | 1000 | no rule | how much bigger (reputation) the asking club must be |
+| `loan_human_any` | off (on in this package's `tweaks.cfg`) | off | a human club's loan request is accepted by the AI owner and by the player; works with `loans = off` too |
 | `budget_caps` | off | original | off = no nation with a compressed budget |
 
 With `log = 1`, the `tick` line in `tweaks.log` shows, every game month:

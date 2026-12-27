@@ -170,6 +170,7 @@ pub const CHAVES: &[Chave] = &[
     Chave { nome: "loan_list", aba: Aba::Emprestimos, tipo: Tipo::Escolha(&[("any", "Quem o dono emprestaria", "Whoever the owner would lend"), ("spare", "Só quem sobra no clube", "Only players the club can spare")]), padrao: "any", rotulo: ("Quem entra na lista de empréstimos", "Who goes on the loan list") },
     Chave { nome: "loan_level", aba: Aba::Emprestimos, tipo: num(0.0, 2.0, 0.0, 1.5, false), padrao: "0", rotulo: ("O nível do clube de destino", "The destination club's level") },
     Chave { nome: "loan_listed_willing", aba: Aba::Emprestimos, tipo: Tipo::Liga, padrao: "0", rotulo: ("O listado aceita ir", "A listed player accepts going") },
+    Chave { nome: "loan_human_any", aba: Aba::Emprestimos, tipo: Tipo::Liga, padrao: "0", rotulo: ("Você empresta qualquer um", "You can loan anyone") },
     Chave { nome: "scout_reputation", aba: Aba::Emprestimos, tipo: num(0.0, 100.0, 0.0, 100.0, true), padrao: "100", rotulo: ("A fama no julgamento dos seus olheiros (%)", "Fame in your scouts' judgement (%)") },
     Chave { nome: "loan_youth_demand", aba: Aba::Emprestimos, tipo: num(0.1, 10.0, 1.0, 5.0, false), padrao: "3", rotulo: ("Procura por jovens", "Demand for youngsters") },
     Chave { nome: "loan_unhappiness", aba: Aba::Emprestimos, tipo: num(0.0, 200.0, 0.0, 100.0, true), padrao: "30", rotulo: ("O titular barrado perde de felicidade", "The blocked starter loses in happiness") },

@@ -108,6 +108,8 @@ struct M {
     /// loan_listed_willing: o listado para empréstimo pelo próprio clube aceita ir para o destino que passa pelo nível
     /// (`loan_level`, também o jovem) e, o jovem que não volta para casa, pela margem de treino (`vontade_emprestimo`).
     emp_listado: bool,
+    /// loan_human_any: a human club's loan request is accepted by the AI owner and by the player.
+    emp_humano: bool,
 }
 
 static mut C: M = M { jovem_aceita: false, jovem_lista: false, jovem_idade: 21, jovem_gap: 30, jovem_rep: 0.75, destaque: 1.0,
@@ -115,7 +117,7 @@ static mut C: M = M { jovem_aceita: false, jovem_lista: false, jovem_idade: 21, 
     emp_regra: false, lista_emp: false, idade_rodagem: 21, vaga_jovem: 2, vaga_outros: 2, treino_folga: 3, cobertura_min: 2,
     cobertura_reserva: 1, cobertura_ratio: 0.9, vontade_pedido: 3.5, pedido_div: 2, fator_casa: 1.0, fator_minutos: 1.0,
     insatisfacao: 0, insat_dif: 1000, sem_teto_nacao: false, procura_jovem: 1.0, elenco_min: 0, dest_rep: 0.0, dest_procura: 1.0, dest_jogos: 8, dest_min: 1.0, porta: 3.15, cont_dev: 0.2, cont_europa: 0.4, lista_verba: 0.0, lista_teto: 0.0, estr_usa: 0, estr_bra: 0,
-    estr_jogo: false, estr_custo: 0.25, estr_banco: 0.25, estr_folga: 1, estr_emp: false, lista_sobra: false, emp_nivel: 0.0, emp_listado: false };
+    estr_jogo: false, estr_custo: 0.25, estr_banco: 0.25, estr_folga: 1, estr_emp: false, lista_sobra: false, emp_nivel: 0.0, emp_listado: false, emp_humano: false };
 /// A vontade dada ao listado que passa (`loan_listed_willing`): a do pedido da IA no original (0x8427f0), acima da porta
 /// da escolha do alvo (3,15) e da recusa "não tem intenção de ir" (< 1).
 const VONTADE_LISTADO: f64 = 3.5;
@@ -644,6 +646,11 @@ unsafe extern "C" fn nota_sorteio(n: u32, p: usize, vaga: usize, clube: usize, p
 pub(crate) unsafe fn prever_emprestimo(vendedor: usize, jogador: usize, comprador: usize, emprestimo: u32, r: u8, quem: usize) -> u8 {
     use core::sync::atomic::Ordering::Relaxed;
     let r = prever(vendedor, jogador, comprador, emprestimo, r);
+    // loan_human_any: the AI owner accepts a human club's loan request (not for its own player-manager)
+    if C.emp_humano && emprestimo as u8 != 0 && vendedor >= 0x10000 && comprador >= 0x10000 && vendedor != comprador
+        && d(vendedor + 0xcf) != jogador && humano(comprador) && !humano(vendedor) {
+        return 0;
+    }
     if !C.emp_regra || emprestimo as u8 == 0 || vendedor < 0x10000 || comprador < 0x10000 || vendedor == comprador
         || d(vendedor + 0xcf) == jogador || humano(vendedor) {
         return r;
@@ -768,6 +775,11 @@ unsafe extern "thiscall" fn avaliar(t: usize, entrada: usize, clube: usize, diar
 unsafe extern "thiscall" fn vontade(t: usize, pessoa: usize, clube: usize, salario: u32, emp: u32, st: u32, motivos: usize) -> f64 {
     let original: unsafe extern "thiscall" fn(usize, usize, usize, u32, u32, u32, usize) -> f64 = core::mem::transmute(T_VONTADE);
     let mut v = original(t, pessoa, clube, salario, emp, st, motivos);
+    // loan_human_any: the player is as willing as can be to go on loan to a human club, whatever the original says
+    if C.emp_humano && emp as u8 != 0 && pessoa != 0 && clube >= 0x10000 && d(pessoa + 0x61) != 0 && d(pessoa + 0x39) != clube
+        && humano(clube) {
+        return 10.0;
+    }
     if v <= 0.0 || pessoa == 0 || clube < 0x10000 || d(pessoa + 0x61) == 0 {
         return v;
     }
@@ -934,6 +946,7 @@ fn ler_cfg(original: M) -> M {
             "loan_list" => c.lista_sobra = v == "spare",
             "loan_level" => c.emp_nivel = num(c.emp_nivel, 0.0, 2.0),
             "loan_listed_willing" => c.emp_listado = v == "1",
+            "loan_human_any" => c.emp_humano = v == "1",
             "loan_unhappiness_gap" => c.insat_dif = num(c.insat_dif as f64, 0.0, 10000.0) as i32,
             _ => {}
         }
@@ -1017,18 +1030,24 @@ pub(crate) unsafe fn instalar() {
             c.cobertura_min, c.cobertura_reserva, (c.cobertura_ratio * 100.0).round(), c.elenco_min, c.vontade_pedido, 1 << (c.pedido_div - 2).clamp(0, 30),
             c.fator_casa, c.fator_minutos, c.procura_jovem, c.insatisfacao, c.insat_dif, if c.lista_sobra { "spare" } else { "any" }, c.emp_nivel));
         instalar_fim_do_emprestimo();
+    } else {
+        registro::linha("loans: off (the original game's rules)");
+    }
+    if c.emp_regra || c.emp_humano {
         // a decisão do dono (0x84af00): nas carreiras de medição o embrulho do estudo já chama a regra
         if !estudo {
             match crate::origem::trampolim(0x84af00, &[0x8b, 0x0d, 0x50, 0x10, 0xae, 0x00], entrada_decisao as *const () as usize) {
                 Some(t) => T_DECISAO = t,
                 None => {
-                    registro::linha("loans: 0x84af00 differs from 3.9.68; the owner's rule is off");
+                    registro::linha("loans: 0x84af00 differs from 3.9.68; the owner's rule and loan_human_any are off");
                     C.emp_regra = false;
+                    C.emp_humano = false;
                 }
             }
         }
-    } else {
-        registro::linha("loans: off (the original game's rules)");
+    }
+    if C.emp_humano {
+        registro::linha("loans: loan_human_any on (a human club's loan request is accepted by the owner and the player)");
     }
     if c.sem_teto_nacao {
         registro::linha("budget_caps: off (no nation's budget is compressed)");
@@ -1061,7 +1080,7 @@ pub(crate) unsafe fn instalar() {
         registro::linha(&format!("loans: listed players willing (a player his club lists for loan accepts a club of {}x his reputation or more; youngsters also within {} of the owner's Training, unless going home)",
             c.emp_nivel, c.treino_folga));
     }
-    if c.destaque != 1.0 || c.fator_casa != 1.0 || c.fator_minutos != 1.0 || C.emp_listado {
+    if c.destaque != 1.0 || c.fator_casa != 1.0 || c.fator_minutos != 1.0 || C.emp_listado || C.emp_humano {
         match crate::origem::trampolim(0x846920, &[0x55, 0x8b, 0xec, 0x83, 0xe4, 0xf8], vontade as *const () as usize) {
             Some(t) => T_VONTADE = t,
             None => registro::linha("market study: 0x846920 differs; destaque off"),

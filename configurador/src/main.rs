@@ -131,7 +131,7 @@ fn original_de(nome: &str) -> Option<&'static str> {
         "professional_league_reputation" => "9",
         "semi_professional_league_reputation" => "5",
         "scout_reputation" => "100",
-        "loan_level" | "loan_listed_willing" => "0",
+        "loan_level" | "loan_listed_willing" | "loan_human_any" => "0",
         "grey_players_template" => "original",
         "manager_offers" => "0",
         "budget_caps" => "original",
@@ -1658,6 +1658,7 @@ impl App {
                     for k in ["loan_request_willingness", "loan_requests", "loan_home", "loan_playing_time", "loan_youth_demand", "loan_listed_willing"] {
                         self.controle(ui, k, e);
                     }
+                    self.controle(ui, "loan_human_any", true);
                 });
                 App::cartao(ui, &self.t("O titular barrado", "The blocked starter"), |ui| {
                     for k in ["loan_unhappiness", "loan_unhappiness_gap"] {
