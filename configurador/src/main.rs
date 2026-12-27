@@ -2342,7 +2342,15 @@ fn main() -> eframe::Result {
         // as dicas do "?" trazem explicações de várias linhas: mais largas que o padrão
         cc.egui_ctx.style_mut(|s| s.spacing.tooltip_width = 480.0);
         Ok(Box::new(App::new(pasta)))
-    }))
+    }));
+    // the window could not open (no usable OpenGL): say so instead of just closing
+    if let Err(e) = &resultado {
+        rfd::MessageDialog::new()
+            .set_title("CM0102 Rust Tweaks")
+            .set_description(format!("The settings window could not open. Update the graphics driver, or edit tweaks.cfg in Notepad.\n\n{e}"))
+            .show();
+    }
+    resultado
 }
 
 #[cfg(test)]
