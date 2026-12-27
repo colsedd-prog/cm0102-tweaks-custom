@@ -853,3 +853,7 @@ Values: `1` on, `0` off. Default: `0`.
 - `holiday_stop_national`: 1: the holiday ends when your national squad is due.
 - `holiday_job_level`: The holiday's automatic job applications only go to leagues of this reputation or more (0 to 20; 0 = any).
 - `holiday_job_region`: The holiday's automatic job applications only go to clubs in this part of the world (`off` = any).
+- `training_quality_human`: Your club's training quality (Qt), 50 to 250, instead of what your coaches give. On Intensive the weekly chance of progress is 33% at 50, 40% at 100 and 100% at 250. Each player's ceiling (from Determination) doesn't change. original = from your coaches.
+- `training_quality_ai`: AI clubs' Qt: a number, reputation (by club reputation) or original (100). It also covers players an AI club lends you, who train as AI players.
+- `training_quality_ai_min`: With reputation: the Qt of clubs with reputation 2000 or less. Under 100 AI players can lose attributes on Medium.
+- `training_quality_ai_max`: With reputation: the Qt of clubs with reputation 9000 or more; in between it rises in a straight line.

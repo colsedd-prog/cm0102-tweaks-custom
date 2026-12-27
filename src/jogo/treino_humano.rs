@@ -8,6 +8,12 @@
 //!
 //! - training_load_human = N (0 to 100): written before the daily injury update. Under 20 there are no training
 //!   injuries; 0 is what the empty (Gk) group gives. AI clubs train at 50.
+//! - training_quality_human = N (50 to 250): the training quality (Qt) of the human clubs, instead of what their
+//!   coaches give. The game's weight for a category is 60 + 2 * level + (Qt - 100) / 5; on Intensive the weekly chance
+//!   of progress is 33% at Qt 50, 40% at 100 and 100% at 250.
+//! - training_quality_ai = N, or reputation: the same for AI clubs, whose Qt is always 100 in the original. With
+//!   reputation it rises from training_quality_ai_min (club reputation 2000 or less) to training_quality_ai_max (9000
+//!   or more).
 //! - condition_human = full: after the daily update, every squad player who is not injured has full fitness and
 //!   condition and no fatigue. Condition still drops during a match.
 
@@ -15,6 +21,14 @@ use super::*;
 
 const CALLS: [usize; 2] = [0x5cca87, 0x5cd9b5]; // the two calls of Injury::daily_update
 const DAILY: usize = 0x62b7b0;
+const QUALITY_CALL: usize = 0x8b1dd9; // update_player_training's call of get_coaching_factor
+const QUALITY: usize = 0x8b41d0;
+
+static mut HUMAN_QT: Option<u32> = None;
+static mut AI_QT: Option<u32> = None;
+static mut BY_REPUTATION: bool = false;
+static mut AI_MIN: u32 = 100;
+static mut AI_MAX: u32 = 180;
 
 static mut LOAD: Option<u8> = None;
 static mut FULL: bool = false;
@@ -62,6 +76,30 @@ unsafe extern "thiscall" fn daily(injury: usize) {
     }
 }
 
+/// get_coaching_factor (thiscall, club, category, ret 8): the Qt of one category, in ax.
+unsafe extern "thiscall" fn quality(this: usize, club: usize, category: u32) -> u32 {
+    let original: unsafe extern "thiscall" fn(usize, usize, u32) -> u32 = core::mem::transmute(QUALITY);
+    let value = original(this, club, category);
+    if club < 0x10000 {
+        return value;
+    }
+    let manager = d(club + 0xcf) as usize;
+    let human = manager >= 0x10000 && d(manager) as usize + 16 >= d(0xae2364) as usize;
+    if human {
+        return HUMAN_QT.unwrap_or(value);
+    }
+    if BY_REPUTATION {
+        let reputation = core::ptr::read_unaligned((club + 0x80) as *const i16).clamp(2000, 9000) as i32;
+        let (low, high) = (AI_MIN as i32, AI_MAX as i32);
+        return (low + (high - low) * (reputation - 2000) / 7000) as u32;
+    }
+    AI_QT.unwrap_or(value)
+}
+
+fn qt(v: &str) -> Option<u32> {
+    v.trim().parse::<u32>().ok().map(|n| n.clamp(50, 250))
+}
+
 pub(crate) unsafe fn instalar() {
     let path = std::env::current_exe().map(|p| p.with_file_name("tweaks.cfg")).unwrap_or_else(|_| "tweaks.cfg".into());
     let Ok(text) = std::fs::read_to_string(path) else { return };
@@ -69,7 +107,24 @@ pub(crate) unsafe fn instalar() {
         match k.trim() {
             "training_load_human" => LOAD = v.trim().parse::<u8>().ok().map(|n| n.min(100)),
             "condition_human" => FULL = v.trim() == "full",
+            "training_quality_human" => HUMAN_QT = qt(v),
+            "training_quality_ai" => {
+                BY_REPUTATION = v.trim() == "reputation";
+                AI_QT = qt(v);
+            }
+            "training_quality_ai_min" => AI_MIN = qt(v).unwrap_or(AI_MIN),
+            "training_quality_ai_max" => AI_MAX = qt(v).unwrap_or(AI_MAX),
             _ => {}
+        }
+    }
+    if HUMAN_QT.is_some() || AI_QT.is_some() || BY_REPUTATION {
+        if chamada::vai_para(QUALITY_CALL, QUALITY) {
+            chamada::trocar(QUALITY_CALL, quality as *const () as usize);
+            let number = |q: Option<u32>| q.map_or("original".into(), |n: u32| n.to_string());
+            let ai = if BY_REPUTATION { format!("by reputation, {} to {}", { AI_MIN }, { AI_MAX }) } else { number(AI_QT) };
+            registro::linha(&format!("training quality: human {}, AI {ai}", number(HUMAN_QT)));
+        } else {
+            registro::linha("training_quality_*: the training update differs from 3.9.68; off");
         }
     }
     if LOAD.is_none() && !FULL {

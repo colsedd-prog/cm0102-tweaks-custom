@@ -853,3 +853,7 @@ Valores: `1` liga, `0` desliga. Padrão: `0`.
 - `holiday_stop_national`: 1: as férias terminam quando é hora de convocar a sua seleção.
 - `holiday_job_level`: A candidatura automática das férias só vale para ligas com esta reputação ou mais (de 0 a 20; 0 = qualquer).
 - `holiday_job_region`: A candidatura automática das férias só vale para clubes desta parte do mundo (`off` = qualquer).
+- `training_quality_human`: A qualidade do treino (Qt) do seu clube, de 50 a 250, no lugar da que os seus técnicos dão. No Intensivo, a chance semanal de evolução é de 33% com 50, 40% com 100 e 100% com 250. O teto de cada jogador (pela Determinação) não muda. original = a dos técnicos.
+- `training_quality_ai`: A Qt dos clubes da IA: um número, reputation (pela reputação do clube) ou original (100). Vale também para quem está emprestado a você pela IA, que treina como jogador da IA.
+- `training_quality_ai_min`: Com reputation: a Qt dos clubes de reputação até 2000. Abaixo de 100 os jogadores da IA podem perder atributos no Médio.
+- `training_quality_ai_max`: Com reputation: a Qt dos clubes de reputação 9000 ou mais; entre os dois sobe em linha reta.

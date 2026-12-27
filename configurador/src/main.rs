@@ -123,7 +123,8 @@ fn original_de(nome: &str) -> Option<&'static str> {
         "stadium_occupancy" => "league",
         "stadium_size" | "stadium_seat_cost" | "stadium_ceiling_zero" => "original",
         "loans" => "off",
-        "training_load_human" | "condition_human" => "original",
+        "training_load_human" | "condition_human" | "training_quality_human" | "training_quality_ai" => "original",
+        "training_quality_ai_min" | "training_quality_ai_max" => "100",
         "holiday_keep_squad" | "holiday_sell_listed_only" | "holiday_reject_below_asking" | "holiday_loan_listed" | "holiday_stop_national" | "holiday_job_level" => "0",
         "holiday_job_region" => "off",
         "loan_list" => "any",
@@ -1023,7 +1024,7 @@ impl App {
         self.controle(ui, "no_cd", true);
         ui.add_space(8.0);
         ui.label(RichText::new(self.t("Treino e condição do seu clube", "Your club's training and condition")).strong().size(15.0).color(VERDE()));
-        for k in ["training_load_human", "condition_human"] {
+        for k in ["training_quality_human", "training_load_human", "condition_human", "training_quality_ai", "training_quality_ai_min", "training_quality_ai_max"] {
             self.controle(ui, k, true);
         }
         ui.add_space(8.0);

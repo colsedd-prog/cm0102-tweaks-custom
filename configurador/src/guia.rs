@@ -96,6 +96,22 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "No original, depois da evolução de cada dia, o jogo devolve aos jogadores os valores de CA do mundo de quando o jogo foi carregado, na nova ordem: um jogador só sobe se outro descer, e quem está perto do PA perde lugar todo dia (medido: a menos de 5 do PA, −13,6 a −19 de CA no ano seguinte; o CA para a uns 15–20 do PA). Equilibrada: cada jogador fica com a própria evolução (forma, treino, idade, técnicos), ainda limitada pelo PA, e o total de CA do mundo continua o do original, tirado de todos por igual: perto do PA, −1,2 por ano, e o CA médio do mundo estável. Livre: sem redistribuição nenhuma; o mundo fica mais forte (o CA médio sobe uns 4 por ano, e metade dos jogadores de 24 a 29 anos chega ao PA em três temporadas).",
             "In the original, after each day's development the game hands the players back the world's CA values from when the game was loaded, in the new order: a player only rises if another falls, and whoever is close to his PA loses ground every day (measured: within 5 of the PA, −13.6 to −19 CA the next year; CA stalls about 15–20 below the PA). Balanced: each player keeps his own development (form, training, age, coaches), still capped by his PA, and the world's total CA stays the original's, taken from everyone equally: close to the PA, −1.2 a year, and the world's average CA stable. Free: no redistribution at all; the world gets stronger (average CA up about 4 a year, and half of the 24–29 year-olds at their PA within three seasons).",
         ),
+        "training_quality_human" => (
+            "A qualidade do treino (Qt) do seu clube, de 50 a 250, no lugar da que os seus técnicos dão. No Intensivo, a chance semanal de evolução é de 33% com 50, 40% com 100 e 100% com 250. O teto de cada jogador (pela Determinação) não muda. original = a dos técnicos.",
+            "Your club's training quality (Qt), 50 to 250, instead of what your coaches give. On Intensive the weekly chance of progress is 33% at 50, 40% at 100 and 100% at 250. Each player's ceiling (from Determination) doesn't change. original = from your coaches.",
+        ),
+        "training_quality_ai" => (
+            "A Qt dos clubes da IA: um número, reputation (pela reputação do clube) ou original (100). Vale também para quem está emprestado a você pela IA, que treina como jogador da IA.",
+            "AI clubs' Qt: a number, reputation (by club reputation) or original (100). It also covers players an AI club lends you, who train as AI players.",
+        ),
+        "training_quality_ai_min" => (
+            "Com reputation: a Qt dos clubes de reputação até 2000. Abaixo de 100 os jogadores da IA podem perder atributos no Médio.",
+            "With reputation: the Qt of clubs with reputation 2000 or less. Under 100 AI players can lose attributes on Medium.",
+        ),
+        "training_quality_ai_max" => (
+            "Com reputation: a Qt dos clubes de reputação 9000 ou mais; entre os dois sobe em linha reta.",
+            "With reputation: the Qt of clubs with reputation 9000 or more; in between it rises in a straight line.",
+        ),
         "training_load_human" => (
             "A carga de treino dos elencos dos gerentes humanos, de 0 a 100. A carga decide a recuperação diária e as lesões de treino; a evolução dos atributos vem das intensidades do programa e não muda. Abaixo de 20 não há lesão de treino. original = a carga do programa.",
             "The training load of the human managers' squads, 0 to 100. The load decides the daily recovery and the training injuries; attribute progress comes from the schedule's intensities and doesn't change. Under 20 there are no training injuries. original = the schedule's load.",
