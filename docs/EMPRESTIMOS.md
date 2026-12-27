@@ -124,6 +124,9 @@ No `tweaks.cfg`, ou na aba **Empréstimos e trava** do configurador. Sem `tweaks
 | `loan_unhappiness` | 30 | 0 | a felicidade que o titular barrado perde |
 | `loan_unhappiness_gap` | 1000 | sem a regra | quanto maior (reputação) o clube que pede precisa ser |
 | `loan_human_any` | off (ligado no `tweaks.cfg` deste pacote) | off | o pedido de empréstimo de um clube humano é aceito pelo dono da IA e pelo jogador; vale também com `loans = off` |
+| `loan_human_window` | desligada (ligada no `tweaks.cfg` do pacote) | desligada | o clube humano pede empréstimo com a janela fechada |
+| `loan_human_limits` | desligada (ligada no `tweaks.cfg` do pacote) | desligada | sem os limites de empréstimo da liga para o clube humano |
+| `loan_human_on_loan` | desligada (ligada no `tweaks.cfg` do pacote) | desligada | o clube humano pode pegar quem está emprestado; o empréstimo antigo é encerrado |
 | `budget_caps` | off | original | off = nenhuma nação com a verba comprimida |
 
 Com `log = 1`, a linha `tick` do `tweaks.log` traz, a cada mês do jogo:

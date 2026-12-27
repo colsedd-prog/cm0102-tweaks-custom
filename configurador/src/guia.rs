@@ -405,8 +405,20 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "A player his own club put on the loan list accepts going to a club that passes the destination level (youngsters too) and, a youngster not going home, the Training margin. In the original his willingness falls below 1 when the asking club is much smaller than his own, and almost no listed player went. Measured over a season (England, Italy, Spain, the package's tweaks.cfg): about 2.7 loans per AI club, against 0.4. With the level at 0, big clubs' players can drop several divisions.",
         ),
         "loan_human_any" => (
-            "O seu clube consegue qualquer jogador por empréstimo: o dono (IA) aceita o pedido e o jogador topa ir. Os clubes da IA seguem as outras regras. Os limites do jogo continuam (janela de transferências, limite de empréstimos da liga, jogador já emprestado). Vale também com loans = off.",
-            "Your club can get any player on loan: the AI owner accepts the request and the player agrees to come. AI clubs follow the other rules. The game's own limits still apply (transfer windows, league loan limits, a player already on loan). Also works with loans = off.",
+            "O seu clube consegue qualquer jogador por empréstimo: o dono (IA) aceita o pedido e o jogador topa ir. Os clubes da IA seguem as outras regras. A janela, os limites da liga e o jogador já emprestado têm cada um a sua opção. Vale também com loans = off.",
+            "Your club can get any player on loan: the AI owner accepts the request and the player agrees to come. AI clubs follow the other rules. Transfer windows, league limits and players already on loan each have their own switch. Also works with loans = off.",
+        ),
+        "loan_human_window" => (
+            "O seu clube pede empréstimos com a janela de transferências fechada. Só o seu clube; a IA segue a janela. Um pedido ainda sem resposta no dia em que a janela fecha continua sendo suspenso pelo jogo.",
+            "Your club can request loans while the transfer window is shut. Only your club; AI clubs keep to the window. A request still unanswered on the day the window closes is still put on hold by the game.",
+        ),
+        "loan_human_limits" => (
+            "Tira do seu clube os limites de empréstimo da liga: mesma divisão, cinco por temporada, dois ao mesmo tempo (Inglaterra), quatro (Itália, Série C). O limite de 50 jogadores no elenco continua.",
+            "Lifts the league's loan limits for your club: same division, five a season, two at once (England), four (Italy, Serie C). The 50-player squad limit stays.",
+        ),
+        "loan_human_on_loan" => (
+            "O seu clube pode pedir um jogador que está emprestado a outro clube. Se ele vier, o empréstimo antigo é encerrado antes do novo começar; se o pedido falhar, nada muda.",
+            "Your club can request a player who is on loan at another club. If he comes, the old loan is ended before the new one starts; if the request fails, nothing changes.",
         ),
         "loan_level" => (
             "O jogador adulto (acima da idade de jovem) só vai emprestado a um clube com reputação de pelo menos este tanto × a reputação dele em casa: um jogador da primeira divisão não vai para a quinta. O jovem segue a margem de treino. 0 = sem limite. Medido numa temporada com 0,75: os adultos emprestados a um clube muito menor que eles caem de 549 para 60.",

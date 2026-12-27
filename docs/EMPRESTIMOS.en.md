@@ -124,6 +124,9 @@ In `tweaks.cfg`, or in the configurator's **Loans & budget brake** tab. Without 
 | `loan_unhappiness` | 30 | 0 | the happiness the blocked starter loses |
 | `loan_unhappiness_gap` | 1000 | no rule | how much bigger (reputation) the asking club must be |
 | `loan_human_any` | off (on in this package's `tweaks.cfg`) | off | a human club's loan request is accepted by the AI owner and by the player; works with `loans = off` too |
+| `loan_human_window` | off (on in this package's `tweaks.cfg`) | off | a human club can request loans with the window shut |
+| `loan_human_limits` | off (on in this package's `tweaks.cfg`) | off | no league loan limits for a human club |
+| `loan_human_on_loan` | off (on in this package's `tweaks.cfg`) | off | a human club can take a player on loan elsewhere; the old loan is ended |
 | `budget_caps` | off | original | off = no nation with a compressed budget |
 
 With `log = 1`, the `tick` line in `tweaks.log` shows, every game month:

@@ -696,6 +696,30 @@ A player his own club put on the loan list accepts going to a club that passes t
 
 Values: `1` on, `0` off. Default: `0`.
 
+### You can loan anyone — `loan_human_any`
+
+Your club can get any player on loan: the AI owner accepts the request and the player agrees to come. AI clubs follow the other rules. Transfer windows, league limits and players already on loan each have their own switch. Also works with loans = off.
+
+Values: `1` on, `0` off. Default: `0`.
+
+### Loan outside the window — `loan_human_window`
+
+Your club can request loans while the transfer window is shut. Only your club; AI clubs keep to the window. A request still unanswered on the day the window closes is still put on hold by the game.
+
+Values: `1` on, `0` off. Default: `0`.
+
+### No league loan limits — `loan_human_limits`
+
+Lifts the league's loan limits for your club: same division, five a season, two at once (England), four (Italy, Serie C). The 50-player squad limit stays.
+
+Values: `1` on, `0` off. Default: `0`.
+
+### Take a player already on loan — `loan_human_on_loan`
+
+Your club can request a player who is on loan at another club. If he comes, the old loan is ended before the new one starts; if the request fails, nothing changes.
+
+Values: `1` on, `0` off. Default: `0`.
+
 ### Fame in your scouts' judgement (%) — `scout_reputation`
 
 How much of a player's fame goes into your club's scouts' judgement. In the original, a scout's estimate of a player's ability or potential blends the real value with his reputation; how much is fame depends on the scout's judging (with 10, a quarter). At the start the good players are the database's stars, and fame helps; years later the good ones are young unknown regens, and fame works against them: a regen with 190 potential can look like 140, and five-star reports disappear. 100 = the original; 0 = only ability, with the error that already depends on the scout. Stars stay relative to your club. The AI judges as in the original.

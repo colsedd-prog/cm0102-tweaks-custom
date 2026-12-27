@@ -696,6 +696,30 @@ O jogador que o próprio clube pôs na lista de empréstimo aceita ir para um cl
 
 Valores: `1` liga, `0` desliga. Padrão: `0`.
 
+### Você empresta qualquer um — `loan_human_any`
+
+O seu clube consegue qualquer jogador por empréstimo: o dono (IA) aceita o pedido e o jogador topa ir. Os clubes da IA seguem as outras regras. A janela, os limites da liga e o jogador já emprestado têm cada um a sua opção. Vale também com loans = off.
+
+Valores: `1` ligado, `0` desligado. Padrão: `0`.
+
+### Empréstimo fora da janela — `loan_human_window`
+
+O seu clube pede empréstimos com a janela de transferências fechada. Só o seu clube; a IA segue a janela. Um pedido ainda sem resposta no dia em que a janela fecha continua sendo suspenso pelo jogo.
+
+Valores: `1` ligado, `0` desligado. Padrão: `0`.
+
+### Sem limites de empréstimo da liga — `loan_human_limits`
+
+Tira do seu clube os limites de empréstimo da liga: mesma divisão, cinco por temporada, dois ao mesmo tempo (Inglaterra), quatro (Itália, Série C). O limite de 50 jogadores no elenco continua.
+
+Valores: `1` ligado, `0` desligado. Padrão: `0`.
+
+### Pegar quem já está emprestado — `loan_human_on_loan`
+
+O seu clube pode pedir um jogador que está emprestado a outro clube. Se ele vier, o empréstimo antigo é encerrado antes do novo começar; se o pedido falhar, nada muda.
+
+Valores: `1` ligado, `0` desligado. Padrão: `0`.
+
 ### A fama no julgamento dos seus olheiros (%) — `scout_reputation`
 
 Quanto da fama do jogador entra no julgamento dos olheiros do seu clube. No original, a estimativa do olheiro sobre a habilidade ou o potencial de um jogador mistura o valor real com a reputação dele; quanto é fama depende do julgamento do olheiro (com 10, um quarto). No começo do jogo os bons são as estrelas do banco, e a fama ajuda; anos depois, os bons são regens jovens e desconhecidos, e a fama atrapalha: um regen de potencial 190 pode parecer 140, e os relatórios de 5 estrelas somem. 100 = o original; 0 = só a habilidade, com o erro que já depende do olheiro. As estrelas continuam relativas ao seu clube. A IA julga como no original.

@@ -131,7 +131,7 @@ fn original_de(nome: &str) -> Option<&'static str> {
         "professional_league_reputation" => "9",
         "semi_professional_league_reputation" => "5",
         "scout_reputation" => "100",
-        "loan_level" | "loan_listed_willing" | "loan_human_any" => "0",
+        "loan_level" | "loan_listed_willing" | "loan_human_any" | "loan_human_window" | "loan_human_limits" | "loan_human_on_loan" => "0",
         "grey_players_template" => "original",
         "manager_offers" => "0",
         "budget_caps" => "original",
@@ -1659,6 +1659,9 @@ impl App {
                         self.controle(ui, k, e);
                     }
                     self.controle(ui, "loan_human_any", true);
+        for chave in ["loan_human_window", "loan_human_limits", "loan_human_on_loan"] {
+            self.controle(ui, chave, true);
+        }
                 });
                 App::cartao(ui, &self.t("O titular barrado", "The blocked starter"), |ui| {
                     for k in ["loan_unhappiness", "loan_unhappiness_gap"] {
@@ -2309,7 +2312,7 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
     CLARO.store(std::fs::read_to_string(arquivo_do_tema()).map(|t| t.trim() == "light").unwrap_or(false), std::sync::atomic::Ordering::Relaxed);
-    eframe::run_native("CM0102 Rust Tweaks", opcoes, Box::new(move |cc| {
+    let resultado = eframe::run_native("CM0102 Rust Tweaks", opcoes, Box::new(move |cc| {
         // as fontes: Archivo nos textos, Archivo Black nos títulos, IBM Plex Mono nos números (licença OFL, configurador/fontes);
         // as do egui ficam atrás, para os símbolos que elas não têm
         let mut f = egui::FontDefinitions::default();

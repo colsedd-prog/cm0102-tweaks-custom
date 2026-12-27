@@ -21,7 +21,10 @@ jobs:
 
       - name: Build tweaks-config.exe (32-bit)
         working-directory: configurador
-        run: cargo build --release --target i686-pc-windows-msvc
+        run: |
+          cargo fetch --target i686-pc-windows-msvc
+          python ../tools/gl_antigo.py
+          cargo build --release --target i686-pc-windows-msvc
 
       - name: Package full release zip
         run: python tools/pacote.py
