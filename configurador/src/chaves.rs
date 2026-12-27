@@ -8,6 +8,8 @@ pub enum Tipo {
     Escolha(&'static [(&'static str, &'static str, &'static str)]),
     /// Número: (mínimo e máximo do campo, faixa da barra, inteiro).
     Numero { min: f64, max: f64, barra: (f64, f64), inteiro: bool },
+    /// Texto livre (lista de nomes separados por vírgula).
+    Texto,
 }
 
 pub struct Chave {
@@ -187,6 +189,10 @@ pub const CHAVES: &[Chave] = &[
     Chave { nome: "training_quality_ai_max", aba: Aba::Jogo, tipo: num(50.0, 250.0, 100.0, 200.0, true), padrao: "180", rotulo: ("Qt da IA: clube grande", "AI Qt: big club") },
     Chave { nome: "training_load_human", aba: Aba::Jogo, tipo: Tipo::Escolha(&[("original", "A dos programas (original)", "From the schedules (original)"), ("0", "0: sem desgaste e sem lesão de treino", "0: no wear, no training injuries"), ("19", "19: ainda sem lesão de treino", "19: still no training injuries"), ("30", "30", "30"), ("40", "40", "40"), ("50", "50: como a IA", "50: like the AI"), ("70", "70: pesado", "70: heavy")]), padrao: "original", rotulo: ("Carga de treino do seu elenco", "Your squad's training load") },
     Chave { nome: "condition_human", aba: Aba::Jogo, tipo: Tipo::Escolha(&[("original", "Original", "Original"), ("full", "Sempre 100%", "Always 100%")]), padrao: "original", rotulo: ("Condição do seu elenco", "Your squad's condition") },
+    Chave { nome: "match_boost", aba: Aba::Jogo, tipo: Tipo::Escolha(&[("off", "Desligado", "Off"), ("human", "Os times dos gerentes humanos", "The human managers' teams")]), padrao: "off", rotulo: ("Reforço na partida: seu time", "Match boost: your team") },
+    Chave { nome: "match_boost_players", aba: Aba::Jogo, tipo: Tipo::Texto, padrao: "", rotulo: ("Reforço na partida: jogadores", "Match boost: players") },
+    Chave { nome: "match_boost_clubs", aba: Aba::Jogo, tipo: Tipo::Texto, padrao: "", rotulo: ("Reforço na partida: clubes", "Match boost: clubs") },
+    Chave { nome: "match_boost_value", aba: Aba::Jogo, tipo: num(1.0, 120.0, 20.0, 60.0, true), padrao: "45", rotulo: ("Reforço na partida: valor", "Match boost: value") },
     Chave { nome: "holiday_keep_squad", aba: Aba::Jogo, tipo: Tipo::Liga, padrao: "0", rotulo: ("Férias: não mexer entre principal e reservas", "Holiday: keep first team and reserves") },
     Chave { nome: "holiday_sell_listed_only", aba: Aba::Jogo, tipo: Tipo::Liga, padrao: "0", rotulo: ("Férias: vender só listados", "Holiday: sell only listed players") },
     Chave { nome: "holiday_reject_below_asking", aba: Aba::Jogo, tipo: Tipo::Liga, padrao: "0", rotulo: ("Férias: recusar abaixo do preço pedido", "Holiday: reject bids below asking price") },
@@ -207,7 +213,7 @@ pub const IDADES_PADRAO: [(f64, i32); 22] = [
 
 impl Chave {
     pub fn tipo_nome(&self) -> &'static str {
-        match self.tipo { Tipo::Liga => "liga", Tipo::Escolha(_) => "escolha", Tipo::Numero { .. } => "numero" }
+        match self.tipo { Tipo::Liga => "liga", Tipo::Escolha(_) => "escolha", Tipo::Numero { .. } => "numero", Tipo::Texto => "texto" }
     }
 }
 

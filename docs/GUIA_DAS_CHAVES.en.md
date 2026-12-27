@@ -857,3 +857,11 @@ Values: `1` on, `0` off. Default: `0`.
 - `training_quality_ai`: AI clubs' Qt: a number, reputation (by club reputation) or original (100). It also covers players an AI club lends you, who train as AI players.
 - `training_quality_ai_min`: With reputation: the Qt of clubs with reputation 2000 or less. Under 100 AI players can lose attributes on Medium.
 - `training_quality_ai_max`: With reputation: the Qt of clubs with reputation 9000 or more; in between it rises in a straight line.
+
+## Match boost
+
+- `match_boost` (`off`, `human`): the players of the human managers' teams play matches with raised attributes.
+- `match_boost_players`, `match_boost_clubs`: names separated by commas, for any player or club.
+- `match_boost_value` (1 to 120, default 45): the in-match value. Some attributes keep a lower ceiling of their own.
+
+Player profiles don't change. Match ratings, goals and what follows from them (development, reputation) do reflect the boosted play.

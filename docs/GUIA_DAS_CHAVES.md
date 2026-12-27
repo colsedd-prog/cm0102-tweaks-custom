@@ -857,3 +857,11 @@ Valores: `1` liga, `0` desliga. Padrão: `0`.
 - `training_quality_ai`: A Qt dos clubes da IA: um número, reputation (pela reputação do clube) ou original (100). Vale também para quem está emprestado a você pela IA, que treina como jogador da IA.
 - `training_quality_ai_min`: Com reputation: a Qt dos clubes de reputação até 2000. Abaixo de 100 os jogadores da IA podem perder atributos no Médio.
 - `training_quality_ai_max`: Com reputation: a Qt dos clubes de reputação 9000 ou mais; entre os dois sobe em linha reta.
+
+## Reforço na partida
+
+- `match_boost` (`off`, `human`): os jogadores dos times humanos jogam as partidas com os atributos elevados.
+- `match_boost_players`, `match_boost_clubs`: nomes separados por vírgula, de qualquer jogador ou clube.
+- `match_boost_value` (1 a 120, padrão 45): o valor na partida. Alguns atributos têm um teto próprio, menor.
+
+O perfil dos jogadores não muda. As notas, os gols e o que vem deles (evolução, reputação) refletem o jogo reforçado.

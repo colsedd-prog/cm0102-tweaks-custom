@@ -120,6 +120,22 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "full: todo dia os jogadores não lesionados dos elencos humanos voltam a 100% de forma e condição, sem cansaço acumulado. A condição ainda cai durante a partida. original = o jogo.",
             "full: every day the uninjured players of the human squads go back to 100% fitness and condition, with no accumulated fatigue. Condition still drops during a match. original = the game.",
         ),
+        "match_boost" => (
+            "human: na partida, os jogadores dos times humanos jogam com os atributos elevados ao valor do reforço. O perfil do jogador não muda.",
+            "human: in matches, the players of the human teams play with their attributes raised to the boost value. The player profile doesn't change.",
+        ),
+        "match_boost_players" => (
+            "Jogadores que recebem o reforço, de qualquer clube: nomes separados por vírgula (nome completo, sobrenome ou apelido, como no jogo). Um sobrenome vale para todos que o têm.",
+            "Players who get the boost, at any club: names separated by commas (full name, surname or nickname, as the game shows them). A surname matches everyone who has it.",
+        ),
+        "match_boost_clubs" => (
+            "Clubes inteiros que recebem o reforço: nomes separados por vírgula, como no jogo (longo ou curto).",
+            "Whole clubs that get the boost: names separated by commas, as the game shows them (long or short).",
+        ),
+        "match_boost_value" => (
+            "O valor na partida, na escala do motor (um craque fica perto de 20 a 25; 45 é o teto natural). Acima do teto natural é experimental. Alguns atributos têm teto próprio para o motor não se comportar ao contrário.",
+            "The in-match value, on the engine's scale (a star is around 20 to 25; 45 is the natural ceiling). Above that is experimental. Some attributes have a ceiling of their own so the engine doesn't misbehave.",
+        ),
         "holiday_keep_squad" => (
             "1: nas férias o auxiliar não move jogadores entre o time principal e as reservas.",
             "1: on holiday the assistant doesn't move players between the first team and the reserves.",

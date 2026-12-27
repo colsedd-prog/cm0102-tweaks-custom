@@ -126,7 +126,9 @@ fn original_de(nome: &str) -> Option<&'static str> {
         "training_load_human" | "condition_human" | "training_quality_human" | "training_quality_ai" => "original",
         "training_quality_ai_min" | "training_quality_ai_max" => "100",
         "holiday_keep_squad" | "holiday_sell_listed_only" | "holiday_reject_below_asking" | "holiday_loan_listed" | "holiday_stop_national" | "holiday_job_level" => "0",
-        "holiday_job_region" => "off",
+        "holiday_job_region" | "match_boost" => "off",
+        "match_boost_players" | "match_boost_clubs" => "",
+        "match_boost_value" => "45",
         "loan_list" => "any",
         "regen_ca_min" => "0",
         "grey_signing_per_week" => "0",
@@ -585,6 +587,17 @@ impl App {
                             novo = Some(op[atual].0.into());
                         }
                     }
+                    Tipo::Texto => {
+                        // o cfg apara os espaços: o texto em digitação fica guardado à parte
+                        let id = ui.make_persistent_id(nome);
+                        let mut t = ui.data(|d| d.get_temp::<String>(id)).filter(|t| t.trim() == valor).unwrap_or_else(|| valor.clone());
+                        if ui.add(egui::TextEdit::singleline(&mut t).desired_width(largura_valor - 20.0)).changed() {
+                            // '#' começa um comentário no tweaks.cfg
+                            t = t.replace('#', "");
+                            ui.data_mut(|d| d.insert_temp(id, t.clone()));
+                            novo = Some(t.trim().to_string());
+                        }
+                    }
                     Tipo::Numero { min, max, barra, inteiro } => {
                         let mut x: f64 = valor.parse().unwrap_or_else(|_| c.padrao.parse().unwrap_or(0.0));
                         let u = unidade(nome, en);
@@ -1025,6 +1038,11 @@ impl App {
         ui.add_space(8.0);
         ui.label(RichText::new(self.t("Treino e condição do seu clube", "Your club's training and condition")).strong().size(15.0).color(VERDE()));
         for k in ["training_quality_human", "training_load_human", "condition_human", "training_quality_ai", "training_quality_ai_min", "training_quality_ai_max"] {
+            self.controle(ui, k, true);
+        }
+        ui.add_space(8.0);
+        ui.label(RichText::new(self.t("Reforço na partida", "Match boost")).strong().size(15.0).color(VERDE()));
+        for k in ["match_boost", "match_boost_players", "match_boost_clubs", "match_boost_value"] {
             self.controle(ui, k, true);
         }
         ui.add_space(8.0);
@@ -2285,6 +2303,7 @@ fn escrever_guia(en: bool, arquivo: &Path) -> std::io::Result<()> {
             let (a_pt, a_en) = guia::ajuda(c.nome);
             let valores = match &c.tipo {
                 Tipo::Liga => t("`1` liga, `0` desliga", "`1` on, `0` off").to_string(),
+                Tipo::Texto => t("nomes separados por vírgula", "names separated by commas").to_string(),
                 Tipo::Escolha(op) => op.iter().map(|o| format!("`{}` ({})", o.0, if en { o.2 } else { o.1 })).collect::<Vec<_>>().join(", "),
                 Tipo::Numero { min, max, inteiro, .. } => {
                     let f = |x: f64| if x.abs() >= 1e8 { "…".to_string() } else { cfg::numero(x) };
