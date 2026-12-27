@@ -842,3 +842,14 @@ Grava no regen_origins.csv, ao lado do exe, cada regen que nasce: o nome, a idad
 
 Valores: `1` liga, `0` desliga. Padrão: `0`.
 
+## Treino, condição e férias
+
+- `training_load_human`: A carga de treino dos elencos dos gerentes humanos, de 0 a 100. A carga decide a recuperação diária e as lesões de treino; a evolução dos atributos vem das intensidades do programa e não muda. Abaixo de 20 não há lesão de treino. `original` = a carga do programa.
+- `condition_human`: `full`: todo dia os jogadores não lesionados dos elencos humanos voltam a 100% de forma e condição, sem cansaço acumulado. A condição ainda cai durante a partida. `original` = o jogo.
+- `holiday_keep_squad`: 1: nas férias o auxiliar não move jogadores entre o time principal e as reservas.
+- `holiday_sell_listed_only`: 1: nas férias, com a opção de recusar propostas abaixo do preço pedido, propostas por quem não está na lista de transferências também são recusadas.
+- `holiday_reject_below_asking`: 1: a opção de recusar abaixo do preço pedido passa a funcionar (no original o computador responde e aceita a partir de uns 70% do preço).
+- `holiday_loan_listed`: 1: nas férias, um pedido de empréstimo por um jogador da sua lista de empréstimos é aceito.
+- `holiday_stop_national`: 1: as férias terminam quando é hora de convocar a sua seleção.
+- `holiday_job_level`: A candidatura automática das férias só vale para ligas com esta reputação ou mais (de 0 a 20; 0 = qualquer).
+- `holiday_job_region`: A candidatura automática das férias só vale para clubes desta parte do mundo (`off` = qualquer).

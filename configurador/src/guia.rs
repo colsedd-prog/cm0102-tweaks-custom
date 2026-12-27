@@ -96,6 +96,42 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "No original, depois da evolução de cada dia, o jogo devolve aos jogadores os valores de CA do mundo de quando o jogo foi carregado, na nova ordem: um jogador só sobe se outro descer, e quem está perto do PA perde lugar todo dia (medido: a menos de 5 do PA, −13,6 a −19 de CA no ano seguinte; o CA para a uns 15–20 do PA). Equilibrada: cada jogador fica com a própria evolução (forma, treino, idade, técnicos), ainda limitada pelo PA, e o total de CA do mundo continua o do original, tirado de todos por igual: perto do PA, −1,2 por ano, e o CA médio do mundo estável. Livre: sem redistribuição nenhuma; o mundo fica mais forte (o CA médio sobe uns 4 por ano, e metade dos jogadores de 24 a 29 anos chega ao PA em três temporadas).",
             "In the original, after each day's development the game hands the players back the world's CA values from when the game was loaded, in the new order: a player only rises if another falls, and whoever is close to his PA loses ground every day (measured: within 5 of the PA, −13.6 to −19 CA the next year; CA stalls about 15–20 below the PA). Balanced: each player keeps his own development (form, training, age, coaches), still capped by his PA, and the world's total CA stays the original's, taken from everyone equally: close to the PA, −1.2 a year, and the world's average CA stable. Free: no redistribution at all; the world gets stronger (average CA up about 4 a year, and half of the 24–29 year-olds at their PA within three seasons).",
         ),
+        "training_load_human" => (
+            "A carga de treino dos elencos dos gerentes humanos, de 0 a 100. A carga decide a recuperação diária e as lesões de treino; a evolução dos atributos vem das intensidades do programa e não muda. Abaixo de 20 não há lesão de treino. original = a carga do programa.",
+            "The training load of the human managers' squads, 0 to 100. The load decides the daily recovery and the training injuries; attribute progress comes from the schedule's intensities and doesn't change. Under 20 there are no training injuries. original = the schedule's load.",
+        ),
+        "condition_human" => (
+            "full: todo dia os jogadores não lesionados dos elencos humanos voltam a 100% de forma e condição, sem cansaço acumulado. A condição ainda cai durante a partida. original = o jogo.",
+            "full: every day the uninjured players of the human squads go back to 100% fitness and condition, with no accumulated fatigue. Condition still drops during a match. original = the game.",
+        ),
+        "holiday_keep_squad" => (
+            "1: nas férias o auxiliar não move jogadores entre o time principal e as reservas.",
+            "1: on holiday the assistant doesn't move players between the first team and the reserves.",
+        ),
+        "holiday_sell_listed_only" => (
+            "1: nas férias, com a opção de recusar propostas abaixo do preço pedido, propostas por quem não está na lista de transferências também são recusadas.",
+            "1: on holiday, with the setting to reject offers below asking price, bids for players who aren't transfer-listed are rejected too.",
+        ),
+        "holiday_reject_below_asking" => (
+            "1: a opção de recusar abaixo do preço pedido passa a funcionar (no original o computador responde e aceita a partir de uns 70% do preço).",
+            "1: the setting to reject offers below asking price really does that (in the original the computer answers and accepts from about 70% of the price).",
+        ),
+        "holiday_loan_listed" => (
+            "1: nas férias, um pedido de empréstimo por um jogador da sua lista de empréstimos é aceito.",
+            "1: on holiday, a loan request for a player on your loan list is accepted.",
+        ),
+        "holiday_stop_national" => (
+            "1: as férias terminam quando é hora de convocar a sua seleção.",
+            "1: the holiday ends when your national squad is due.",
+        ),
+        "holiday_job_level" => (
+            "A candidatura automática das férias só vale para ligas com esta reputação ou mais (de 0 a 20; 0 = qualquer).",
+            "The holiday's automatic job applications only go to leagues of this reputation or more (0 to 20; 0 = any).",
+        ),
+        "holiday_job_region" => (
+            "A candidatura automática das férias só vale para clubes desta parte do mundo (off = qualquer).",
+            "The holiday's automatic job applications only go to clubs in this part of the world (off = any).",
+        ),
         "stadium_shrink" => (
             "No original, o clube endividado por muito tempo fecha parte de uma arquibancada (a capacidade cai e os lugares voltam ao teto de expansão), e isso se repete enquanto durar a dívida, até uns 2.750 lugares: clube de primeira divisão com estádio de 2.500. Fechar não economiza dinheiro nenhum. Não encolhe: o estádio fica como está; o resto da crise continua igual (o treino pode cair e o aquecimento pode ser retirado).",
             "In the original, a club in debt for a long time closes part of a stand (the capacity drops and the places go back to the expansion limit), and this repeats while the debt lasts, down to about 2,750 places: a top-division club with a 2,500 stadium. Closing saves no money at all. Doesn't shrink: the stadium stays as it is; the rest of the crisis is the same (training can drop and undersoil heating can be removed).",

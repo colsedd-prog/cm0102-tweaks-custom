@@ -842,3 +842,14 @@ Writes to regen_origins.csv, next to the exe, every regen born: his name, age, p
 
 Values: `1` on, `0` off. Default: `0`.
 
+## Training, condition and holidays
+
+- `training_load_human`: The training load of the human managers' squads, 0 to 100. The load decides the daily recovery and the training injuries; attribute progress comes from the schedule's intensities and doesn't change. Under 20 there are no training injuries. `original` = the schedule's load.
+- `condition_human`: `full`: every day the uninjured players of the human squads go back to 100% fitness and condition, with no accumulated fatigue. Condition still drops during a match. `original` = the game.
+- `holiday_keep_squad`: 1: on holiday the assistant doesn't move players between the first team and the reserves.
+- `holiday_sell_listed_only`: 1: on holiday, with the setting to reject offers below asking price, bids for players who aren't transfer-listed are rejected too.
+- `holiday_reject_below_asking`: 1: the setting to reject offers below asking price really does that (in the original the computer answers and accepts from about 70% of the price).
+- `holiday_loan_listed`: 1: on holiday, a loan request for a player on your loan list is accepted.
+- `holiday_stop_national`: 1: the holiday ends when your national squad is due.
+- `holiday_job_level`: The holiday's automatic job applications only go to leagues of this reputation or more (0 to 20; 0 = any).
+- `holiday_job_region`: The holiday's automatic job applications only go to clubs in this part of the world (`off` = any).

@@ -123,6 +123,9 @@ fn original_de(nome: &str) -> Option<&'static str> {
         "stadium_occupancy" => "league",
         "stadium_size" | "stadium_seat_cost" | "stadium_ceiling_zero" => "original",
         "loans" => "off",
+        "training_load_human" | "condition_human" => "original",
+        "holiday_keep_squad" | "holiday_sell_listed_only" | "holiday_reject_below_asking" | "holiday_loan_listed" | "holiday_stop_national" | "holiday_job_level" => "0",
+        "holiday_job_region" => "off",
         "loan_list" => "any",
         "regen_ca_min" => "0",
         "grey_signing_per_week" => "0",
@@ -1018,6 +1021,16 @@ impl App {
             ui.colored_label(AZUL(), self.t("O vídeo em janela vem ligado pela resolução.", "The windowed video is turned on by the resolution."));
         }
         self.controle(ui, "no_cd", true);
+        ui.add_space(8.0);
+        ui.label(RichText::new(self.t("Treino e condição do seu clube", "Your club's training and condition")).strong().size(15.0).color(VERDE()));
+        for k in ["training_load_human", "condition_human"] {
+            self.controle(ui, k, true);
+        }
+        ui.add_space(8.0);
+        ui.label(RichText::new(self.t("Férias (o auxiliar)", "Holiday (the assistant)")).strong().size(15.0).color(VERDE()));
+        for k in ["holiday_keep_squad", "holiday_sell_listed_only", "holiday_reject_below_asking", "holiday_loan_listed", "holiday_stop_national", "holiday_job_level", "holiday_job_region"] {
+            self.controle(ui, k, true);
+        }
     }
 
     fn aba_idades(&mut self, ui: &mut egui::Ui) {
