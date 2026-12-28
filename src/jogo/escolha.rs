@@ -1,8 +1,8 @@
 //! Shared by `match_boost` and `attribute_freeze`: reading tweaks.cfg again while the game runs, and choosing people.
 //!
 //! People named in a list are always chosen. Two people can have the same name, so an entry can say which one:
-//! `john smith@arsenal` (club), `john smith:23` (age), both, or `#1234` (the staff id, which tweaks.log reports for
-//! every person a list matches). The groups (your team, listed clubs, everybody) can be narrowed by age, position,
+//! `john smith@arsenal` (club), `john smith:23` (age), both, or `[1234]` (the staff id, which tweaks.log reports for
+//! every person a list matches; `john smith [1234]` asks for both). The groups (your team, listed clubs, everybody) can be narrowed by age, position,
 //! side, squad and, for match boost, by leaving grey players out.
 
 use super::*;
@@ -66,9 +66,11 @@ struct Who {
 }
 
 fn who(entry: &str) -> Who {
-    if let Some(id) = entry.strip_prefix('#').and_then(|n| n.trim().parse().ok()) {
-        return Who { name: String::new(), club: None, age: None, id: Some(id) };
-    }
+    // a trailing "[1234]" is the staff id; with a name, both must match
+    let (entry, id) = match entry.strip_suffix(']').and_then(|e| e.rsplit_once('[')) {
+        Some((rest, n)) if n.trim().parse::<usize>().is_ok() => (rest.trim(), n.trim().parse().ok()),
+        _ => (entry, None),
+    };
     let (rest, age) = match entry.rsplit_once(':') {
         Some((rest, age)) if age.trim().parse::<i32>().is_ok() => (rest, age.trim().parse().ok()),
         _ => (entry, None),
@@ -77,7 +79,7 @@ fn who(entry: &str) -> Who {
         Some((name, club)) => (name.trim(), Some(club.trim().to_string())),
         None => (rest.trim(), None),
     };
-    Who { name: name.to_string(), club, age, id: None }
+    Who { name: name.to_string(), club, age, id }
 }
 
 /// "21", "18-23", "30+" or "-21".
@@ -186,17 +188,20 @@ impl Group {
         let age = *((person + 0x18) as *const i8) as i32;
         let (first, second, common) = (text(d(person + 4), 50), text(d(person + 8), 50), text(d(person + 0xc), 50));
         let full = format!("{first} {second}");
+        // the in-game button writes names without the characters that mean something in a list
+        let plain = |s: &str| s.chars().filter(|&c| !matches!(c, ',' | '#' | '[' | ']' | '@' | ':')).collect::<String>();
         let found = self.players.iter().any(|w| {
-            if let Some(wanted) = w.id {
-                return wanted == id;
+            if w.id.is_some_and(|wanted| wanted != id) {
+                return false;
             }
-            (w.name == full || (!second.is_empty() && w.name == second) || (!common.is_empty() && w.name == common))
-                && w.age.map_or(true, |a| a == age)
-                && w.club.as_ref().map_or(true, |c| *c == club.0 || *c == club.1)
+            let name_matches = w.name == full || (!second.is_empty() && w.name == second) || (!common.is_empty() && w.name == common);
+            let by_id = w.id.is_some()
+                && (w.name.is_empty() || name_matches || w.name == plain(&full).trim() || w.name == plain(&common).trim() || w.name == plain(&first).trim());
+            (by_id || name_matches) && w.age.map_or(true, |a| a == age) && w.club.as_ref().map_or(true, |c| *c == club.0 || *c == club.1)
         });
         if found && !self.reported.contains(&id) && self.reported.len() < 200 {
             self.reported.push(id);
-            registro::linha(&format!("{label}: matched {full} {common} (#{id}, age {age}, {})", if club.0.is_empty() { "no club" } else { &club.0 }));
+            registro::linha(&format!("{label}: matched {full} {common} [{id}] (age {age}, {})", if club.0.is_empty() { "no club" } else { &club.0 }));
         }
         found
     }

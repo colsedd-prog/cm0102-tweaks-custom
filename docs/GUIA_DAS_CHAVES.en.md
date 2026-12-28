@@ -907,8 +907,9 @@ Per attribute (0 = automatic, -1 = leave it alone, else the value):
 
 ## Attributes and physios
 
+- `profile_buttons`: on: a profile's Action menu gets items that add the person to, or remove them from, match boost and attribute freeze. The choice is written to tweaks.cfg as name [id].
 - `attribute_freeze`: human: nobody at the human managers' clubs (players and staff) has attributes, ability or personality changed, by development or training. all: applies to everyone. The rest of their day runs as normal.
-- `attribute_freeze_players`: People to freeze, players or staff. Names separated by commas. For repeated names: john smith@arsenal (club), john smith:23 (age) or #1234 (the person's id, shown in tweaks.log).
+- `attribute_freeze_players`: People to freeze, players or staff. Names separated by commas. For repeated names: john smith@arsenal (club), john smith:23 (age) or [1234] (the person's id, shown in tweaks.log).
 - `attribute_freeze_clubs`: Clubs whose players and staff are frozen: names separated by commas, as the game shows them.
 - `keep_attributes_over_20`: on: an attribute edited above 20 is no longer cut back to 20 by development or training, for every player. What was already cut does not come back.
 - `physio_heal_cap`: In the length of injuries, a physio rated above 35 turns the days negative and heals at once. This number limits the rating used there (30 is a good value); the profile doesn't change. 0 = original.
@@ -924,6 +925,6 @@ Per attribute (0 = automatic, -1 = leave it alone, else the value):
 - `holiday_return`: Ends the holiday by itself: before_match before your team's next match, after_match after it, date on the date below.
 - `holiday_return_match`: Which matches count: competitive, any (friendlies too), league, cup (domestic cups) or continental.
 - `holiday_return_date`: Return date, dd/mm/yyyy, for holiday_return = date. It must be after the holiday starts.
-- `match_boost_players`: Players who get the boost. Names separated by commas. For repeated names: john smith@arsenal (club), john smith:23 (age) or #1234 (the person's id, shown in tweaks.log).
+- `match_boost_players`: Players who get the boost. Names separated by commas. For repeated names: john smith@arsenal (club), john smith:23 (age) or [1234] (the person's id, shown in tweaks.log).
 
 Freeze, boost, the physio cap and holiday return are read again when tweaks.cfg is saved, while the game runs. Other keys still need a restart.

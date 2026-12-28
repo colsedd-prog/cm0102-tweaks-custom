@@ -97,8 +97,9 @@ fn em_portugues() -> bool {
 /// o quadro da montagem fica logo acima (+0x20): a pessoa em +0x20, as cores em +0x14 e +0x18.
 unsafe extern "C" fn menu(regs: usize) {
     let quadro = regs + 32;
-    let (ebp, staff) = (d(regs + 8) as i32, d(quadro + 0x20));
-    if ebp != -1 || vaga_no_humano(staff).is_none() || semana_cheia() {
+    let (ebp, staff) = (d(regs + 8) & 0xffff, d(quadro + 0x20));
+    // um cinzento sem menu tem ebp = -1; com o profile_buttons o menu já existe, e o item entra nele
+    if vaga_no_humano(staff).is_none() || semana_cheia() {
         return;
     }
     let sprintf: unsafe extern "C" fn(*mut u8, *const u8) -> usize = core::mem::transmute(0x66f4e0usize);
@@ -109,12 +110,16 @@ unsafe extern "C" fn menu(regs: usize) {
     #[allow(clippy::type_complexity)]
     let item: unsafe extern "thiscall" fn(usize, usize, usize, usize, usize, usize, usize, usize, usize, usize, usize, usize, usize, usize, usize, usize, usize, usize, usize) -> usize =
         core::mem::transmute(0x55f990usize);
-    let mut rotulo = [0u8; 64];
-    sprintf(rotulo.as_mut_ptr(), 0xa8560c as *const u8); // "Action", pela tradução do jogo
-    let b = botao(0xb74450, 0x294, 4, 0x311, 0x18, 0x30, d(quadro + 0x18), 0xc, 1, d(quadro + 0x14), rotulo.as_ptr(), 0, 0);
     let display = d(0xb74c4c + 0x300 * w(0xb77c7a) as usize);
-    let a = area(display, 0, 0, 0, 0, 0, 0, 0, 0, 0x130, w(0xae31aa) as u16 as usize, b & 0xffff);
-    if a as i32 == -1 {
+    let a = if ebp != 0xffff {
+        ebp
+    } else {
+        let mut rotulo = [0u8; 64];
+        sprintf(rotulo.as_mut_ptr(), 0xa8560c as *const u8); // "Action", pela tradução do jogo
+        let b = botao(0xb74450, 0x294, 4, 0x311, 0x18, 0x30, d(quadro + 0x18), 0xc, 1, d(quadro + 0x14), rotulo.as_ptr(), 0, 0);
+        area(display, 0, 0, 0, 0, 0, 0, 0, 0, 0x130, w(0xae31aa) as u16 as usize, b & 0xffff)
+    };
+    if a & 0xffff == 0xffff {
         return;
     }
     let texto: &[u8] = if em_portugues() { b"Efetivar\0" } else { b"Make permanent\0" };

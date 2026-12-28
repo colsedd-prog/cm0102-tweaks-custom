@@ -120,13 +120,17 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "full: todo dia os jogadores não lesionados dos elencos humanos voltam a 100% de forma e condição, sem cansaço acumulado. A condição ainda cai durante a partida. original = o jogo.",
             "full: every day the uninjured players of the human squads go back to 100% fitness and condition, with no accumulated fatigue. Condition still drops during a match. original = the game.",
         ),
+        "profile_buttons" => (
+            "on: o menu Action de um perfil ganha itens para pôr ou tirar a pessoa do reforço na partida e do congelamento de atributos. A escolha é gravada no tweaks.cfg como nome [número].",
+            "on: a profile's Action menu gets items that add the person to, or remove them from, match boost and attribute freeze. The choice is written to tweaks.cfg as name [id].",
+        ),
         "attribute_freeze" => (
             "human: ninguém nos clubes dos gerentes humanos (jogadores e comissão) muda atributos, habilidade ou personalidade, nem por desenvolvimento nem por treino. all: vale para todos. O resto do dia segue normal.",
             "human: nobody at the human managers' clubs (players and staff) has attributes, ability or personality changed, by development or training. all: applies to everyone. The rest of their day runs as normal.",
         ),
         "attribute_freeze_players" => (
-            "Pessoas a congelar, jogadores ou comissão. Nomes separados por vírgula. Para nomes repetidos: john smith@arsenal (clube), john smith:23 (idade) ou #1234 (número da pessoa, que o tweaks.log mostra).",
-            "People to freeze, players or staff. Names separated by commas. For repeated names: john smith@arsenal (club), john smith:23 (age) or #1234 (the person's id, shown in tweaks.log).",
+            "Pessoas a congelar, jogadores ou comissão. Nomes separados por vírgula. Para nomes repetidos: john smith@arsenal (clube), john smith:23 (idade) ou [1234] (número da pessoa, que o tweaks.log mostra).",
+            "People to freeze, players or staff. Names separated by commas. For repeated names: john smith@arsenal (club), john smith:23 (age) or [1234] (the person's id, shown in tweaks.log).",
         ),
         "attribute_freeze_clubs" => (
             "Clubes cujos jogadores e comissão ficam congelados: nomes separados por vírgula, como no jogo.",
@@ -145,8 +149,8 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "human: in matches, the players of the human teams play with their attributes raised to the boost value. The player profile doesn't change.",
         ),
         "match_boost_players" => (
-            "Jogadores que recebem o reforço. Nomes separados por vírgula. Para nomes repetidos: john smith@arsenal (clube), john smith:23 (idade) ou #1234 (número da pessoa, que o tweaks.log mostra).",
-            "Players who get the boost. Names separated by commas. For repeated names: john smith@arsenal (club), john smith:23 (age) or #1234 (the person's id, shown in tweaks.log).",
+            "Jogadores que recebem o reforço. Nomes separados por vírgula. Para nomes repetidos: john smith@arsenal (clube), john smith:23 (idade) ou [1234] (número da pessoa, que o tweaks.log mostra).",
+            "Players who get the boost. Names separated by commas. For repeated names: john smith@arsenal (club), john smith:23 (age) or [1234] (the person's id, shown in tweaks.log).",
         ),
         "match_boost_clubs" => (
             "Clubes inteiros que recebem o reforço: nomes separados por vírgula, como no jogo (longo ou curto).",

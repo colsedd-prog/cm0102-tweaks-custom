@@ -131,7 +131,7 @@ fn original_de(nome: &str) -> Option<&'static str> {
         "attribute_freeze_squad" | "match_boost_squad" => "all",
         "match_boost_age" | "match_boost_positions" | "match_boost_sides" | "holiday_return_date" => "",
         "match_boost_grey" => "on",
-        "holiday_return" => "off",
+        "holiday_return" | "profile_buttons" => "off",
         "holiday_return_match" => "competitive",
         "physio_heal_cap" => "0",
         "match_boost_players" | "match_boost_clubs" => "",
@@ -1050,7 +1050,7 @@ impl App {
         }
         ui.add_space(8.0);
         ui.label(RichText::new(self.t("Atributos e fisioterapia", "Attributes and physios")).strong().size(15.0).color(VERDE()));
-        for k in ["attribute_freeze", "attribute_freeze_players", "attribute_freeze_clubs", "attribute_freeze_age", "attribute_freeze_positions", "attribute_freeze_sides", "attribute_freeze_squad", "keep_attributes_over_20", "physio_heal_cap"] {
+        for k in ["profile_buttons", "attribute_freeze", "attribute_freeze_players", "attribute_freeze_clubs", "attribute_freeze_age", "attribute_freeze_positions", "attribute_freeze_sides", "attribute_freeze_squad", "keep_attributes_over_20", "physio_heal_cap"] {
             self.controle(ui, k, true);
         }
         ui.add_space(8.0);

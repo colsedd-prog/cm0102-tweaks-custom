@@ -907,8 +907,9 @@ Por atributo (0 = automático, -1 = não mexer, senão o valor):
 
 ## Atributos e fisioterapia
 
+- `profile_buttons`: on: o menu Action de um perfil ganha itens para pôr ou tirar a pessoa do reforço na partida e do congelamento de atributos. A escolha é gravada no tweaks.cfg como nome [número].
 - `attribute_freeze`: human: ninguém nos clubes dos gerentes humanos (jogadores e comissão) muda atributos, habilidade ou personalidade, nem por desenvolvimento nem por treino. all: vale para todos. O resto do dia segue normal.
-- `attribute_freeze_players`: Pessoas a congelar, jogadores ou comissão. Nomes separados por vírgula. Para nomes repetidos: john smith@arsenal (clube), john smith:23 (idade) ou #1234 (número da pessoa, que o tweaks.log mostra).
+- `attribute_freeze_players`: Pessoas a congelar, jogadores ou comissão. Nomes separados por vírgula. Para nomes repetidos: john smith@arsenal (clube), john smith:23 (idade) ou [1234] (número da pessoa, que o tweaks.log mostra).
 - `attribute_freeze_clubs`: Clubes cujos jogadores e comissão ficam congelados: nomes separados por vírgula, como no jogo.
 - `keep_attributes_over_20`: on: um atributo editado acima de 20 não é mais cortado para 20 pelo desenvolvimento ou pelo treino, para todos os jogadores. O que já foi cortado não volta.
 - `physio_heal_cap`: Na duração das lesões, um fisioterapeuta acima de 35 deixa os dias negativos e cura na hora. Este número limita a nota usada ali (30 é um bom valor); o perfil não muda. 0 = original.
@@ -924,6 +925,6 @@ Por atributo (0 = automático, -1 = não mexer, senão o valor):
 - `holiday_return`: Encerra as férias sozinho: before_match antes da próxima partida do seu time, after_match depois dela, date na data abaixo.
 - `holiday_return_match`: Que partidas contam: competitive (oficiais), any (amistosos também), league, cup (copas nacionais) ou continental.
 - `holiday_return_date`: Data da volta, dd/mm/aaaa, para holiday_return = date. Precisa ser depois do início das férias.
-- `match_boost_players`: Jogadores que recebem o reforço. Nomes separados por vírgula. Para nomes repetidos: john smith@arsenal (clube), john smith:23 (idade) ou #1234 (número da pessoa, que o tweaks.log mostra).
+- `match_boost_players`: Jogadores que recebem o reforço. Nomes separados por vírgula. Para nomes repetidos: john smith@arsenal (clube), john smith:23 (idade) ou [1234] (número da pessoa, que o tweaks.log mostra).
 
 Congelamento, reforço, limite do fisioterapeuta e volta das férias são relidos quando o tweaks.cfg é salvo, com o jogo aberto. As outras chaves só valem depois de reabrir o jogo.
