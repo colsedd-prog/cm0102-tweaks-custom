@@ -19,41 +19,47 @@ static mut PLAYERS: Vec<String> = Vec::new();
 static mut CLUBS: Vec<String> = Vec::new();
 static mut VALUE: f32 = 45.0;
 
-/// (match player offset, ceiling). f32::MAX = only `match_boost_value` limits it.
-const CEILINGS: [(usize, f32); 32] = [
-    (0x7d, f32::MAX), // anticipation
-    (0x8d, f32::MAX), // crossing
-    (0x95, f32::MAX), // dribbling
-    (0x99, f32::MAX), // finishing
-    (0xa5, f32::MAX), // handling
-    (0xa9, f32::MAX), // heading
-    (0xb1, f32::MAX), // long shots
-    (0xb5, f32::MAX), // marking
-    (0xb9, f32::MAX), // off the ball
-    (0xbd, f32::MAX), // one on ones
-    (0xc5, f32::MAX), // passing
-    (0xc9, f32::MAX), // penalties
-    (0xcd, f32::MAX), // positioning
-    (0xd1, f32::MAX), // reflexes
-    (0xdd, f32::MAX), // tackling
-    (0xe9, f32::MAX), // throw ins
-    (0x91, 18.0),     // decisions: the engine rolls random((20 - decisions byte) * 50), and the byte is this + 2
-    (0xf1, 20.0),     // vision: much higher turns him into a pass magnet
-    (0xad, 20.0),     // jumping
-    (0xd5, 20.0),     // stamina
-    (0xe1, 20.0),     // teamwork
-    (0xe5, 20.0),     // technique
-    (0xed, 20.0),     // versatility: over 27 the position penalty changes sign
-    (0xf5, 20.0),     // work rate
-    (0x71, 13.5),     // acceleration: the engine's scale tops out here (2/3 x + 0.2)
-    (0xc1, 13.5),     // pace: the same; around 20 it makes him tire at once
-    (0x79, 10.2),     // agility (0.5 x + 0.2)
-    (0x81, 10.2),     // balance
-    (0x85, 10.2),     // bravery
-    (0x89, 10.2),     // corners
-    (0xd9, 10.2),     // strength
-    (0xa1, 11.6),     // free kicks (4/7 x + 0.2)
+/// (tweaks.cfg key, match player offset, automatic target, hard maximum). Automatic f32::MAX = `match_boost_value`,
+/// 0 = left alone. The maximums are where the engine starts to misbehave.
+const ATTRIBUTE_TABLE: [(&str, usize, f32, f32); 34] = [
+    ("match_boost_anticipation", 0x7d, f32::MAX, 120.0),
+    ("match_boost_creativity", 0xf1, 20.0, 30.0),
+    ("match_boost_crossing", 0x8d, f32::MAX, 120.0),
+    ("match_boost_decisions", 0x91, 18.0, 18.0),
+    ("match_boost_dribbling", 0x95, f32::MAX, 120.0),
+    ("match_boost_finishing", 0x99, f32::MAX, 120.0),
+    ("match_boost_handling", 0xa5, f32::MAX, 120.0),
+    ("match_boost_heading", 0xa9, f32::MAX, 120.0),
+    ("match_boost_long_shots", 0xb1, f32::MAX, 120.0),
+    ("match_boost_marking", 0xb5, f32::MAX, 120.0),
+    ("match_boost_off_the_ball", 0xb9, f32::MAX, 120.0),
+    ("match_boost_one_on_ones", 0xbd, f32::MAX, 120.0),
+    ("match_boost_passing", 0xc5, f32::MAX, 120.0),
+    ("match_boost_penalties", 0xc9, f32::MAX, 120.0),
+    ("match_boost_positioning", 0xcd, f32::MAX, 120.0),
+    ("match_boost_reflexes", 0xd1, f32::MAX, 120.0),
+    ("match_boost_tackling", 0xdd, f32::MAX, 120.0),
+    ("match_boost_throw_ins", 0xe9, f32::MAX, 120.0),
+    ("match_boost_acceleration", 0x71, 13.5, 17.0),
+    ("match_boost_pace", 0xc1, 13.5, 17.0),
+    ("match_boost_agility", 0x79, 10.2, 20.0),
+    ("match_boost_balance", 0x81, 10.2, 20.0),
+    ("match_boost_bravery", 0x85, 10.2, 20.0),
+    ("match_boost_corners", 0x89, 10.2, 20.0),
+    ("match_boost_set_pieces", 0xa1, 11.6, 20.0),
+    ("match_boost_strength", 0xd9, 10.2, 20.0),
+    ("match_boost_jumping", 0xad, 20.0, 30.0),
+    ("match_boost_stamina", 0xd5, 20.0, 23.0),
+    ("match_boost_teamwork", 0xe1, 20.0, 30.0),
+    ("match_boost_technique", 0xe5, 20.0, 40.0),
+    ("match_boost_work_rate", 0xf5, 20.0, 30.0),
+    ("match_boost_versatility", 0xed, 20.0, 27.0),
+    ("match_boost_aggression", 0x75, 0.0, 19.0),
+    ("match_boost_flair", 0x9d, 0.0, 25.0),
 ];
+
+/// The per-attribute keys: 0 = automatic, -1 = leave it alone, else the value.
+static mut OWN: [f32; 34] = [0.0; 34];
 
 /// The zero-terminated Latin-1 string at `at`, lower case.
 unsafe fn text(at: usize, max: usize) -> String {
@@ -94,11 +100,17 @@ unsafe extern "thiscall" fn attributes(player: usize) {
     if !chosen(player) {
         return;
     }
-    for (offset, ceiling) in CEILINGS {
+    let own = &*core::ptr::addr_of!(OWN);
+    for (&(_, offset, automatic, maximum), &wanted) in ATTRIBUTE_TABLE.iter().zip(own) {
+        let target = if wanted > 0.0 {
+            wanted.min(maximum)
+        } else if wanted < 0.0 {
+            continue;
+        } else {
+            VALUE.min(automatic)
+        };
         let at = (player + offset) as *mut f32;
-        let now = core::ptr::read_unaligned(at);
-        let target = VALUE.min(ceiling);
-        if now < target {
+        if core::ptr::read_unaligned(at) < target {
             core::ptr::write_unaligned(at, target);
         }
     }
@@ -118,7 +130,11 @@ pub(crate) unsafe fn instalar() {
             "match_boost_players" => PLAYERS = names(v),
             "match_boost_clubs" => CLUBS = names(v),
             "match_boost_value" => VALUE = v.trim().parse::<u32>().map_or(VALUE, |n| n.clamp(1, 120) as f32),
-            _ => {}
+            key => {
+                if let Some(i) = ATTRIBUTE_TABLE.iter().position(|a| a.0 == key) {
+                    OWN[i] = v.trim().parse::<f32>().ok().filter(|n| n.is_finite()).unwrap_or(0.0);
+                }
+            }
         }
     }
     let (players, clubs) = (&*core::ptr::addr_of!(PLAYERS), &*core::ptr::addr_of!(CLUBS));

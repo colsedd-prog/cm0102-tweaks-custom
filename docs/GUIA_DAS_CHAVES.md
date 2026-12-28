@@ -865,3 +865,42 @@ Valores: `1` liga, `0` desliga. Padrão: `0`.
 - `match_boost_value` (1 a 120, padrão 45): o valor na partida. Alguns atributos têm um teto próprio, menor.
 
 O perfil dos jogadores não muda. As notas, os gols e o que vem deles (evolução, reputação) refletem o jogo reforçado.
+
+Por atributo (0 = automático, -1 = não mexer, senão o valor):
+
+| Chave | Automático | Máximo |
+|---|---|---|
+| `match_boost_anticipation` | o valor do reforço | 120 |
+| `match_boost_creativity` | 20 | 30 |
+| `match_boost_crossing` | o valor do reforço | 120 |
+| `match_boost_decisions` | 18 | 18 |
+| `match_boost_dribbling` | o valor do reforço | 120 |
+| `match_boost_finishing` | o valor do reforço | 120 |
+| `match_boost_handling` | o valor do reforço | 120 |
+| `match_boost_heading` | o valor do reforço | 120 |
+| `match_boost_long_shots` | o valor do reforço | 120 |
+| `match_boost_marking` | o valor do reforço | 120 |
+| `match_boost_off_the_ball` | o valor do reforço | 120 |
+| `match_boost_one_on_ones` | o valor do reforço | 120 |
+| `match_boost_passing` | o valor do reforço | 120 |
+| `match_boost_penalties` | o valor do reforço | 120 |
+| `match_boost_positioning` | o valor do reforço | 120 |
+| `match_boost_reflexes` | o valor do reforço | 120 |
+| `match_boost_tackling` | o valor do reforço | 120 |
+| `match_boost_throw_ins` | o valor do reforço | 120 |
+| `match_boost_acceleration` | 13.5 | 17 |
+| `match_boost_pace` | 13.5 | 17 |
+| `match_boost_agility` | 10.2 | 20 |
+| `match_boost_balance` | 10.2 | 20 |
+| `match_boost_bravery` | 10.2 | 20 |
+| `match_boost_corners` | 10.2 | 20 |
+| `match_boost_set_pieces` | 11.6 | 20 |
+| `match_boost_strength` | 10.2 | 20 |
+| `match_boost_jumping` | 20 | 30 |
+| `match_boost_stamina` | 20 | 23 |
+| `match_boost_teamwork` | 20 | 30 |
+| `match_boost_technique` | 20 | 40 |
+| `match_boost_work_rate` | 20 | 30 |
+| `match_boost_versatility` | 20 | 27 |
+| `match_boost_aggression` | não muda | 19 |
+| `match_boost_flair` | não muda | 25 |

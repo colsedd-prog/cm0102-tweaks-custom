@@ -136,6 +136,10 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "O valor na partida, na escala do motor (um craque fica perto de 20 a 25; 45 é o teto natural). Acima do teto natural é experimental. Alguns atributos têm teto próprio para o motor não se comportar ao contrário.",
             "The in-match value, on the engine's scale (a star is around 20 to 25; 45 is the natural ceiling). Above that is experimental. Some attributes have a ceiling of their own so the engine doesn't misbehave.",
         ),
+        k if k.starts_with("match_boost_") => (
+            "O alvo deste atributo na partida, na escala do motor. 0 = automático (o do rótulo), -1 = não mexer. Só eleva, nunca reduz, e para no máximo do rótulo. Só vale com o reforço ligado para o time ou com jogadores ou clubes listados.",
+            "This attribute's in-match target, on the engine's scale. 0 = automatic (as in the label), -1 = leave it alone. It only raises, never lowers, and stops at the label's maximum. It only applies when the boost is on for your team or players or clubs are listed.",
+        ),
         "holiday_keep_squad" => (
             "1: nas férias o auxiliar não move jogadores entre o time principal e as reservas.",
             "1: on holiday the assistant doesn't move players between the first team and the reserves.",

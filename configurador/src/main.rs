@@ -129,6 +129,7 @@ fn original_de(nome: &str) -> Option<&'static str> {
         "holiday_job_region" | "match_boost" => "off",
         "match_boost_players" | "match_boost_clubs" => "",
         "match_boost_value" => "45",
+        n if n.starts_with("match_boost_") => "0",
         "loan_list" => "any",
         "regen_ca_min" => "0",
         "grey_signing_per_week" => "0",
@@ -1045,6 +1046,11 @@ impl App {
         for k in ["match_boost", "match_boost_players", "match_boost_clubs", "match_boost_value"] {
             self.controle(ui, k, true);
         }
+        egui::CollapsingHeader::new(self.t("Reforço por atributo", "Boost per attribute")).show(ui, |ui| {
+            for k in ["match_boost_anticipation", "match_boost_creativity", "match_boost_crossing", "match_boost_decisions", "match_boost_dribbling", "match_boost_finishing", "match_boost_handling", "match_boost_heading", "match_boost_long_shots", "match_boost_marking", "match_boost_off_the_ball", "match_boost_one_on_ones", "match_boost_passing", "match_boost_penalties", "match_boost_positioning", "match_boost_reflexes", "match_boost_tackling", "match_boost_throw_ins", "match_boost_acceleration", "match_boost_pace", "match_boost_agility", "match_boost_balance", "match_boost_bravery", "match_boost_corners", "match_boost_set_pieces", "match_boost_strength", "match_boost_jumping", "match_boost_stamina", "match_boost_teamwork", "match_boost_technique", "match_boost_work_rate", "match_boost_versatility", "match_boost_aggression", "match_boost_flair"] {
+                self.controle(ui, k, true);
+            }
+        });
         ui.add_space(8.0);
         ui.label(RichText::new(self.t("Férias (o auxiliar)", "Holiday (the assistant)")).strong().size(15.0).color(VERDE()));
         for k in ["holiday_keep_squad", "holiday_sell_listed_only", "holiday_reject_below_asking", "holiday_loan_listed", "holiday_stop_national", "holiday_job_level", "holiday_job_region"] {

@@ -865,3 +865,42 @@ Values: `1` on, `0` off. Default: `0`.
 - `match_boost_value` (1 to 120, default 45): the in-match value. Some attributes keep a lower ceiling of their own.
 
 Player profiles don't change. Match ratings, goals and what follows from them (development, reputation) do reflect the boosted play.
+
+Per attribute (0 = automatic, -1 = leave it alone, else the value):
+
+| Key | Automatic | Max |
+|---|---|---|
+| `match_boost_anticipation` | the boost value | 120 |
+| `match_boost_creativity` | 20 | 30 |
+| `match_boost_crossing` | the boost value | 120 |
+| `match_boost_decisions` | 18 | 18 |
+| `match_boost_dribbling` | the boost value | 120 |
+| `match_boost_finishing` | the boost value | 120 |
+| `match_boost_handling` | the boost value | 120 |
+| `match_boost_heading` | the boost value | 120 |
+| `match_boost_long_shots` | the boost value | 120 |
+| `match_boost_marking` | the boost value | 120 |
+| `match_boost_off_the_ball` | the boost value | 120 |
+| `match_boost_one_on_ones` | the boost value | 120 |
+| `match_boost_passing` | the boost value | 120 |
+| `match_boost_penalties` | the boost value | 120 |
+| `match_boost_positioning` | the boost value | 120 |
+| `match_boost_reflexes` | the boost value | 120 |
+| `match_boost_tackling` | the boost value | 120 |
+| `match_boost_throw_ins` | the boost value | 120 |
+| `match_boost_acceleration` | 13.5 | 17 |
+| `match_boost_pace` | 13.5 | 17 |
+| `match_boost_agility` | 10.2 | 20 |
+| `match_boost_balance` | 10.2 | 20 |
+| `match_boost_bravery` | 10.2 | 20 |
+| `match_boost_corners` | 10.2 | 20 |
+| `match_boost_set_pieces` | 11.6 | 20 |
+| `match_boost_strength` | 10.2 | 20 |
+| `match_boost_jumping` | 20 | 30 |
+| `match_boost_stamina` | 20 | 23 |
+| `match_boost_teamwork` | 20 | 30 |
+| `match_boost_technique` | 20 | 40 |
+| `match_boost_work_rate` | 20 | 30 |
+| `match_boost_versatility` | 20 | 27 |
+| `match_boost_aggression` | unchanged | 19 |
+| `match_boost_flair` | unchanged | 25 |
