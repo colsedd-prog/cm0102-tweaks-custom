@@ -152,7 +152,7 @@ unsafe extern "C" fn loan_seller_stub() {
 // ---- national squad ----
 
 /// Ends the holiday, putting back the saved team selection as the holiday settings ask.
-unsafe fn end_holiday(manager: usize) {
+pub(crate) unsafe fn end_holiday(manager: usize) {
     let humans = d(HUMANS) as usize;
     let set: unsafe extern "thiscall" fn(usize, u32, usize) = core::mem::transmute(0x5fd2f0usize);
     let restore = setting(3, manager) != 0;

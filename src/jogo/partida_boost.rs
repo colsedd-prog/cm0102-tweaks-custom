@@ -14,9 +14,8 @@ use super::*;
 const CALL: usize = 0x6eecb9; // calc_ratings' call of calc_match_attributes
 const ATTRIBUTES: usize = 0x6ec010;
 
-static mut HUMAN: bool = false;
-static mut PLAYERS: Vec<String> = Vec::new();
-static mut CLUBS: Vec<String> = Vec::new();
+static mut WATCH: escolha::Watch = escolha::Watch::new();
+static mut GROUP: escolha::Group = escolha::Group::new();
 static mut VALUE: f32 = 45.0;
 
 /// (tweaks.cfg key, match player offset, automatic target, hard maximum). Automatic f32::MAX = `match_boost_value`,
@@ -61,43 +60,12 @@ const ATTRIBUTE_TABLE: [(&str, usize, f32, f32); 34] = [
 /// The per-attribute keys: 0 = automatic, -1 = leave it alone, else the value.
 static mut OWN: [f32; 34] = [0.0; 34];
 
-/// The zero-terminated Latin-1 string at `at`, lower case.
-unsafe fn text(at: usize, max: usize) -> String {
-    if at < 0x10000 || at >= 0xffff_0000 {
-        return String::new();
-    }
-    core::slice::from_raw_parts(at as *const u8, max).iter().take_while(|&&c| c != 0).map(|&c| c as char).collect::<String>().trim().to_lowercase()
-}
-
-unsafe fn chosen(player: usize) -> bool {
-    let club = d(player + 0xf9);
-    if club >= 0x10000 {
-        // the managers are the last 16 staff: a club managed by one of them is a human's
-        let manager = d(club + 0xcf);
-        if HUMAN && manager >= 0x10000 && d(manager) + 16 >= d(0xae2364) {
-            return true;
-        }
-        if !CLUBS.is_empty() {
-            let (long, short) = (text(club + 4, 51), text(club + 0x38, 26));
-            if CLUBS.iter().any(|c| *c == long || *c == short) {
-                return true;
-            }
-        }
-    }
-    let staff = d(player + 0x69);
-    if PLAYERS.is_empty() || staff < 0x10000 {
-        return false;
-    }
-    // the person's first, second and common name records; each starts with the text
-    let (first, second, common) = (text(d(staff + 4), 50), text(d(staff + 8), 50), text(d(staff + 0xc), 50));
-    let full = format!("{first} {second}");
-    PLAYERS.iter().any(|p| *p == full || (!second.is_empty() && *p == second) || (!common.is_empty() && *p == common))
-}
-
 unsafe extern "thiscall" fn attributes(player: usize) {
     let original: unsafe extern "thiscall" fn(usize) = core::mem::transmute(ATTRIBUTES);
     original(player);
-    if !chosen(player) {
+    read();
+    let group = &mut *core::ptr::addr_of_mut!(GROUP);
+    if !group.any() || !group.has(d(player + 0x69), d(player + 0xf9), "match boost") {
         return;
     }
     let own = &*core::ptr::addr_of!(OWN);
@@ -116,34 +84,37 @@ unsafe extern "thiscall" fn attributes(player: usize) {
     }
 }
 
-fn names(v: &str) -> Vec<String> {
-    v.split(',').map(|n| n.trim().to_lowercase()).filter(|n| !n.is_empty()).collect()
-}
-
-pub(crate) unsafe fn instalar() {
-    let path = std::env::current_exe().map(|p| p.with_file_name("tweaks.cfg")).unwrap_or_else(|_| "tweaks.cfg".into());
-    let Ok(bytes) = std::fs::read(path) else { return };
-    let text = String::from_utf8_lossy(&bytes);
-    for (k, v) in text.lines().filter_map(|l| l.split('#').next()?.split_once('=')) {
-        match k.trim() {
-            "match_boost" => HUMAN = v.trim() == "human",
-            "match_boost_players" => PLAYERS = names(v),
-            "match_boost_clubs" => CLUBS = names(v),
-            "match_boost_value" => VALUE = v.trim().parse::<u32>().map_or(VALUE, |n| n.clamp(1, 120) as f32),
+/// Reads the settings again if tweaks.cfg was saved.
+unsafe fn read() {
+    let Some(pairs) = (*core::ptr::addr_of_mut!(WATCH)).changed() else { return };
+    let group = &mut *core::ptr::addr_of_mut!(GROUP);
+    let own = &mut *core::ptr::addr_of_mut!(OWN);
+    let was_on = group.any();
+    *group = escolha::Group::new();
+    *own = [0.0; 34];
+    VALUE = 45.0;
+    for (k, v) in &pairs {
+        match k.as_str() {
+            "match_boost" => group.human = v == "human",
+            "match_boost_value" => VALUE = v.parse::<u32>().map_or(VALUE, |n| n.clamp(1, 120) as f32),
             key => {
                 if let Some(i) = ATTRIBUTE_TABLE.iter().position(|a| a.0 == key) {
-                    OWN[i] = v.trim().parse::<f32>().ok().filter(|n| n.is_finite()).unwrap_or(0.0);
+                    own[i] = v.parse::<f32>().ok().filter(|n| n.is_finite()).unwrap_or(0.0);
+                } else if key.starts_with("match_boost_") {
+                    group.key(key, v);
                 }
             }
         }
     }
-    let (players, clubs) = (&*core::ptr::addr_of!(PLAYERS), &*core::ptr::addr_of!(CLUBS));
-    if !HUMAN && players.is_empty() && clubs.is_empty() {
-        return;
+    if group.any() || was_on {
+        registro::linha(&format!("match boost: value {}, {}", { VALUE }, group.summary()));
     }
+}
+
+pub(crate) unsafe fn instalar() {
     if !chamada::vai_para(CALL, ATTRIBUTES) {
         return registro::linha("match_boost: the match attribute calculation differs from 3.9.68; off");
     }
     chamada::trocar(CALL, attributes as *const () as usize);
-    registro::linha(&format!("match boost: value {}, human {}, {} player(s), {} club(s)", { VALUE }, if HUMAN { "yes" } else { "no" }, players.len(), clubs.len()));
+    read();
 }

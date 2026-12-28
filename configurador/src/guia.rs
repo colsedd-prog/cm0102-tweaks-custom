@@ -125,8 +125,8 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "human: nobody at the human managers' clubs (players and staff) has attributes, ability or personality changed, by development or training. all: applies to everyone. The rest of their day runs as normal.",
         ),
         "attribute_freeze_players" => (
-            "Pessoas a congelar, jogadores ou comissão, de qualquer clube: nomes separados por vírgula. Um sobrenome vale para todos que o têm.",
-            "People to freeze, players or staff, at any club: names separated by commas. A surname matches everyone who has it.",
+            "Pessoas a congelar, jogadores ou comissão. Nomes separados por vírgula. Para nomes repetidos: john smith@arsenal (clube), john smith:23 (idade) ou #1234 (número da pessoa, que o tweaks.log mostra).",
+            "People to freeze, players or staff. Names separated by commas. For repeated names: john smith@arsenal (club), john smith:23 (age) or #1234 (the person's id, shown in tweaks.log).",
         ),
         "attribute_freeze_clubs" => (
             "Clubes cujos jogadores e comissão ficam congelados: nomes separados por vírgula, como no jogo.",
@@ -145,8 +145,8 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "human: in matches, the players of the human teams play with their attributes raised to the boost value. The player profile doesn't change.",
         ),
         "match_boost_players" => (
-            "Jogadores que recebem o reforço, de qualquer clube: nomes separados por vírgula (nome completo, sobrenome ou apelido, como no jogo). Um sobrenome vale para todos que o têm.",
-            "Players who get the boost, at any club: names separated by commas (full name, surname or nickname, as the game shows them). A surname matches everyone who has it.",
+            "Jogadores que recebem o reforço. Nomes separados por vírgula. Para nomes repetidos: john smith@arsenal (clube), john smith:23 (idade) ou #1234 (número da pessoa, que o tweaks.log mostra).",
+            "Players who get the boost. Names separated by commas. For repeated names: john smith@arsenal (club), john smith:23 (age) or #1234 (the person's id, shown in tweaks.log).",
         ),
         "match_boost_clubs" => (
             "Clubes inteiros que recebem o reforço: nomes separados por vírgula, como no jogo (longo ou curto).",
@@ -187,6 +187,54 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
         "holiday_job_region" => (
             "A candidatura automática das férias só vale para clubes desta parte do mundo (off = qualquer).",
             "The holiday's automatic job applications only go to clubs in this part of the world (off = any).",
+        ),
+        "attribute_freeze_age" => (
+            "Só esta idade ou faixa: 21, 18-23, 30+ ou -21. Restringe os grupos (seu time, clubes, todos); quem está na lista de nomes entra sempre. Vazio = sem filtro.",
+            "Only this age or range: 21, 18-23, 30+ or -21. Narrows the groups (your team, clubs, everyone); people named in the list are always included. Empty = no filter.",
+        ),
+        "attribute_freeze_positions" => (
+            "Só quem joga nestas posições (15 ou mais na ficha): gk, sw, d, dm, m, am, st, wb, separadas por vírgula. Restringe os grupos (seu time, clubes, todos); quem está na lista de nomes entra sempre. Vazio = sem filtro.",
+            "Only people who play in these positions (15 or more on the player sheet): gk, sw, d, dm, m, am, st, wb, separated by commas. Narrows the groups (your team, clubs, everyone); people named in the list are always included. Empty = no filter.",
+        ),
+        "attribute_freeze_sides" => (
+            "Só quem joga nestes lados (15 ou mais): right, left, centre. Restringe os grupos (seu time, clubes, todos); quem está na lista de nomes entra sempre. Vazio = sem filtro.",
+            "Only people who play on these sides (15 or more): right, left, centre. Narrows the groups (your team, clubs, everyone); people named in the list are always included. Empty = no filter.",
+        ),
+        "attribute_freeze_squad" => (
+            "all: os dois; first: quem não está nos reservas; reserves: só os reservas.",
+            "all: both; first: those not in the reserves; reserves: only the reserves.",
+        ),
+        "match_boost_age" => (
+            "Só esta idade ou faixa: 21, 18-23, 30+ ou -21. Restringe os grupos (seu time, clubes, todos); quem está na lista de nomes entra sempre. Vazio = sem filtro.",
+            "Only this age or range: 21, 18-23, 30+ or -21. Narrows the groups (your team, clubs, everyone); people named in the list are always included. Empty = no filter.",
+        ),
+        "match_boost_positions" => (
+            "Só quem joga nestas posições (15 ou mais na ficha): gk, sw, d, dm, m, am, st, wb, separadas por vírgula. Restringe os grupos (seu time, clubes, todos); quem está na lista de nomes entra sempre. Vazio = sem filtro.",
+            "Only people who play in these positions (15 or more on the player sheet): gk, sw, d, dm, m, am, st, wb, separated by commas. Narrows the groups (your team, clubs, everyone); people named in the list are always included. Empty = no filter.",
+        ),
+        "match_boost_sides" => (
+            "Só quem joga nestes lados (15 ou mais): right, left, centre. Restringe os grupos (seu time, clubes, todos); quem está na lista de nomes entra sempre. Vazio = sem filtro.",
+            "Only people who play on these sides (15 or more): right, left, centre. Narrows the groups (your team, clubs, everyone); people named in the list are always included. Empty = no filter.",
+        ),
+        "match_boost_squad" => (
+            "all: os dois; first: quem não está nos reservas; reserves: só os reservas.",
+            "all: both; first: those not in the reserves; reserves: only the reserves.",
+        ),
+        "match_boost_grey" => (
+            "off: jogadores cinzentos não entram pelos grupos.",
+            "off: grey players are not included through the groups.",
+        ),
+        "holiday_return" => (
+            "Encerra as férias sozinho: before_match antes da próxima partida do seu time, after_match depois dela, date na data abaixo.",
+            "Ends the holiday by itself: before_match before your team's next match, after_match after it, date on the date below.",
+        ),
+        "holiday_return_match" => (
+            "Que partidas contam: competitive (oficiais), any (amistosos também), league, cup (copas nacionais) ou continental.",
+            "Which matches count: competitive, any (friendlies too), league, cup (domestic cups) or continental.",
+        ),
+        "holiday_return_date" => (
+            "Data da volta, dd/mm/aaaa, para holiday_return = date. Precisa ser depois do início das férias.",
+            "Return date, dd/mm/yyyy, for holiday_return = date. It must be after the holiday starts.",
         ),
         "stadium_shrink" => (
             "No original, o clube endividado por muito tempo fecha parte de uma arquibancada (a capacidade cai e os lugares voltam ao teto de expansão), e isso se repete enquanto durar a dívida, até uns 2.750 lugares: clube de primeira divisão com estádio de 2.500. Fechar não economiza dinheiro nenhum. Não encolhe: o estádio fica como está; o resto da crise continua igual (o treino pode cair e o aquecimento pode ser retirado).",

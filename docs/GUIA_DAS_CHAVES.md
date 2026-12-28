@@ -908,7 +908,22 @@ Por atributo (0 = automático, -1 = não mexer, senão o valor):
 ## Atributos e fisioterapia
 
 - `attribute_freeze`: human: ninguém nos clubes dos gerentes humanos (jogadores e comissão) muda atributos, habilidade ou personalidade, nem por desenvolvimento nem por treino. all: vale para todos. O resto do dia segue normal.
-- `attribute_freeze_players`: Pessoas a congelar, jogadores ou comissão, de qualquer clube: nomes separados por vírgula. Um sobrenome vale para todos que o têm.
+- `attribute_freeze_players`: Pessoas a congelar, jogadores ou comissão. Nomes separados por vírgula. Para nomes repetidos: john smith@arsenal (clube), john smith:23 (idade) ou #1234 (número da pessoa, que o tweaks.log mostra).
 - `attribute_freeze_clubs`: Clubes cujos jogadores e comissão ficam congelados: nomes separados por vírgula, como no jogo.
 - `keep_attributes_over_20`: on: um atributo editado acima de 20 não é mais cortado para 20 pelo desenvolvimento ou pelo treino, para todos os jogadores. O que já foi cortado não volta.
 - `physio_heal_cap`: Na duração das lesões, um fisioterapeuta acima de 35 deixa os dias negativos e cura na hora. Este número limita a nota usada ali (30 é um bom valor); o perfil não muda. 0 = original.
+- `attribute_freeze_age`: Só esta idade ou faixa: 21, 18-23, 30+ ou -21. Restringe os grupos (seu time, clubes, todos); quem está na lista de nomes entra sempre. Vazio = sem filtro.
+- `attribute_freeze_positions`: Só quem joga nestas posições (15 ou mais na ficha): gk, sw, d, dm, m, am, st, wb, separadas por vírgula. Restringe os grupos (seu time, clubes, todos); quem está na lista de nomes entra sempre. Vazio = sem filtro.
+- `attribute_freeze_sides`: Só quem joga nestes lados (15 ou mais): right, left, centre. Restringe os grupos (seu time, clubes, todos); quem está na lista de nomes entra sempre. Vazio = sem filtro.
+- `attribute_freeze_squad`: all: os dois; first: quem não está nos reservas; reserves: só os reservas.
+- `match_boost_age`: Só esta idade ou faixa: 21, 18-23, 30+ ou -21. Restringe os grupos (seu time, clubes, todos); quem está na lista de nomes entra sempre. Vazio = sem filtro.
+- `match_boost_positions`: Só quem joga nestas posições (15 ou mais na ficha): gk, sw, d, dm, m, am, st, wb, separadas por vírgula. Restringe os grupos (seu time, clubes, todos); quem está na lista de nomes entra sempre. Vazio = sem filtro.
+- `match_boost_sides`: Só quem joga nestes lados (15 ou mais): right, left, centre. Restringe os grupos (seu time, clubes, todos); quem está na lista de nomes entra sempre. Vazio = sem filtro.
+- `match_boost_squad`: all: os dois; first: quem não está nos reservas; reserves: só os reservas.
+- `match_boost_grey`: off: jogadores cinzentos não entram pelos grupos.
+- `holiday_return`: Encerra as férias sozinho: before_match antes da próxima partida do seu time, after_match depois dela, date na data abaixo.
+- `holiday_return_match`: Que partidas contam: competitive (oficiais), any (amistosos também), league, cup (copas nacionais) ou continental.
+- `holiday_return_date`: Data da volta, dd/mm/aaaa, para holiday_return = date. Precisa ser depois do início das férias.
+- `match_boost_players`: Jogadores que recebem o reforço. Nomes separados por vírgula. Para nomes repetidos: john smith@arsenal (clube), john smith:23 (idade) ou #1234 (número da pessoa, que o tweaks.log mostra).
+
+Congelamento, reforço, limite do fisioterapeuta e volta das férias são relidos quando o tweaks.cfg é salvo, com o jogo aberto. As outras chaves só valem depois de reabrir o jogo.
