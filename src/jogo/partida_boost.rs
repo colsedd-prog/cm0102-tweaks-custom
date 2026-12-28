@@ -27,7 +27,7 @@ const ATTRIBUTE_TABLE: [(&str, usize, f32, f32); 34] = [
     ("match_boost_crossing", 0x8d, f32::MAX, 120.0),
     ("match_boost_decisions", 0x91, 18.0, 18.0),
     ("match_boost_dribbling", 0x95, f32::MAX, 120.0),
-    ("match_boost_finishing", 0x99, f32::MAX, 120.0),
+    ("match_boost_finishing", 0x99, 30.0, 120.0),
     ("match_boost_handling", 0xa5, f32::MAX, 120.0),
     ("match_boost_heading", 0xa9, f32::MAX, 120.0),
     ("match_boost_long_shots", 0xb1, f32::MAX, 120.0),

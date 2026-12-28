@@ -875,7 +875,7 @@ Por atributo (0 = automático, -1 = não mexer, senão o valor):
 | `match_boost_crossing` | o valor do reforço | 120 |
 | `match_boost_decisions` | 18 | 18 |
 | `match_boost_dribbling` | o valor do reforço | 120 |
-| `match_boost_finishing` | o valor do reforço | 120 |
+| `match_boost_finishing` | 30 | 120 |
 | `match_boost_handling` | o valor do reforço | 120 |
 | `match_boost_heading` | o valor do reforço | 120 |
 | `match_boost_long_shots` | o valor do reforço | 120 |
@@ -904,3 +904,11 @@ Por atributo (0 = automático, -1 = não mexer, senão o valor):
 | `match_boost_versatility` | 20 | 27 |
 | `match_boost_aggression` | não muda | 19 |
 | `match_boost_flair` | não muda | 25 |
+
+## Atributos e fisioterapia
+
+- `attribute_freeze`: human: ninguém nos clubes dos gerentes humanos (jogadores e comissão) muda atributos, habilidade ou personalidade, nem por desenvolvimento nem por treino. all: vale para todos. O resto do dia segue normal.
+- `attribute_freeze_players`: Pessoas a congelar, jogadores ou comissão, de qualquer clube: nomes separados por vírgula. Um sobrenome vale para todos que o têm.
+- `attribute_freeze_clubs`: Clubes cujos jogadores e comissão ficam congelados: nomes separados por vírgula, como no jogo.
+- `keep_attributes_over_20`: on: um atributo editado acima de 20 não é mais cortado para 20 pelo desenvolvimento ou pelo treino, para todos os jogadores. O que já foi cortado não volta.
+- `physio_heal_cap`: Na duração das lesões, um fisioterapeuta acima de 35 deixa os dias negativos e cura na hora. Este número limita a nota usada ali (30 é um bom valor); o perfil não muda. 0 = original.

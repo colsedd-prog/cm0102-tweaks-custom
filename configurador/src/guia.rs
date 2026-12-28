@@ -120,6 +120,26 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "full: todo dia os jogadores não lesionados dos elencos humanos voltam a 100% de forma e condição, sem cansaço acumulado. A condição ainda cai durante a partida. original = o jogo.",
             "full: every day the uninjured players of the human squads go back to 100% fitness and condition, with no accumulated fatigue. Condition still drops during a match. original = the game.",
         ),
+        "attribute_freeze" => (
+            "human: ninguém nos clubes dos gerentes humanos (jogadores e comissão) muda atributos, habilidade ou personalidade, nem por desenvolvimento nem por treino. all: vale para todos. O resto do dia segue normal.",
+            "human: nobody at the human managers' clubs (players and staff) has attributes, ability or personality changed, by development or training. all: applies to everyone. The rest of their day runs as normal.",
+        ),
+        "attribute_freeze_players" => (
+            "Pessoas a congelar, jogadores ou comissão, de qualquer clube: nomes separados por vírgula. Um sobrenome vale para todos que o têm.",
+            "People to freeze, players or staff, at any club: names separated by commas. A surname matches everyone who has it.",
+        ),
+        "attribute_freeze_clubs" => (
+            "Clubes cujos jogadores e comissão ficam congelados: nomes separados por vírgula, como no jogo.",
+            "Clubs whose players and staff are frozen: names separated by commas, as the game shows them.",
+        ),
+        "keep_attributes_over_20" => (
+            "on: um atributo editado acima de 20 não é mais cortado para 20 pelo desenvolvimento ou pelo treino, para todos os jogadores. O que já foi cortado não volta.",
+            "on: an attribute edited above 20 is no longer cut back to 20 by development or training, for every player. What was already cut does not come back.",
+        ),
+        "physio_heal_cap" => (
+            "Na duração das lesões, um fisioterapeuta acima de 35 deixa os dias negativos e cura na hora. Este número limita a nota usada ali (30 é um bom valor); o perfil não muda. 0 = original.",
+            "In the length of injuries, a physio rated above 35 turns the days negative and heals at once. This number limits the rating used there (30 is a good value); the profile doesn't change. 0 = original.",
+        ),
         "match_boost" => (
             "human: na partida, os jogadores dos times humanos jogam com os atributos elevados ao valor do reforço. O perfil do jogador não muda.",
             "human: in matches, the players of the human teams play with their attributes raised to the boost value. The player profile doesn't change.",

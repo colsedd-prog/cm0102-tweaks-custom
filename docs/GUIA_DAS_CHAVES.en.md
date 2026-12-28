@@ -875,7 +875,7 @@ Per attribute (0 = automatic, -1 = leave it alone, else the value):
 | `match_boost_crossing` | the boost value | 120 |
 | `match_boost_decisions` | 18 | 18 |
 | `match_boost_dribbling` | the boost value | 120 |
-| `match_boost_finishing` | the boost value | 120 |
+| `match_boost_finishing` | 30 | 120 |
 | `match_boost_handling` | the boost value | 120 |
 | `match_boost_heading` | the boost value | 120 |
 | `match_boost_long_shots` | the boost value | 120 |
@@ -904,3 +904,11 @@ Per attribute (0 = automatic, -1 = leave it alone, else the value):
 | `match_boost_versatility` | 20 | 27 |
 | `match_boost_aggression` | unchanged | 19 |
 | `match_boost_flair` | unchanged | 25 |
+
+## Attributes and physios
+
+- `attribute_freeze`: human: nobody at the human managers' clubs (players and staff) has attributes, ability or personality changed, by development or training. all: applies to everyone. The rest of their day runs as normal.
+- `attribute_freeze_players`: People to freeze, players or staff, at any club: names separated by commas. A surname matches everyone who has it.
+- `attribute_freeze_clubs`: Clubs whose players and staff are frozen: names separated by commas, as the game shows them.
+- `keep_attributes_over_20`: on: an attribute edited above 20 is no longer cut back to 20 by development or training, for every player. What was already cut does not come back.
+- `physio_heal_cap`: In the length of injuries, a physio rated above 35 turns the days negative and heals at once. This number limits the rating used there (30 is a good value); the profile doesn't change. 0 = original.
