@@ -928,3 +928,41 @@ Por atributo (0 = automático, -1 = não mexer, senão o valor):
 - `match_boost_players`: Jogadores que recebem o reforço. Nomes separados por vírgula. Para nomes repetidos: john smith@arsenal (clube), john smith:23 (idade) ou [1234] (número da pessoa, que o tweaks.log mostra).
 
 Congelamento, reforço, limite do fisioterapeuta e volta das férias são relidos quando o tweaks.cfg é salvo, com o jogo aberto. As outras chaves só valem depois de reabrir o jogo.
+
+## Enfraquecer adversários
+
+- `weaken_opponents`: on: todo time que joga contra um gerente humano entra com a condição, o moral e os atributos abaixo. O computador escala normalmente, porque só mudam quando a partida começa.
+- `weaken_clubs`: Clubes que sempre jogam enfraquecidos, separados por vírgula, como no jogo.
+- `weaken_players`: Jogadores que sempre jogam enfraquecidos. Nomes repetidos: john smith@arsenal, john smith:23 ou [1234].
+- `weaken_age`: Só esta idade ou faixa: 21, 18-23, 30+ ou -21. Vazio = sem filtro.
+- `weaken_positions`: Só estas posições: gk, sw, d, dm, m, am, st, wb. Vazio = sem filtro.
+- `weaken_sides`: Só estes lados: right, left, centre. Vazio = sem filtro.
+- `weaken_squad`: all: os dois; first: quem não está nos reservas; reserves: só os reservas.
+- `weaken_grey`: off: jogadores cinzentos não são enfraquecidos pelos grupos (clubes, adversários).
+- `weaken_condition`: Condição no começo da partida, em %. Abaixo de 40 há lesão em qualquer dividida. Depois do jogo o jogador fica cansado e se recupera com os dias. 0 = não mudar.
+- `weaken_morale`: Moral no começo da partida, de 1 a 20. 0 = não mudar.
+- `weaken_attributes`: Porcentagem de cada atributo usado na partida. O perfil não muda.
+
+- `match_boost_mode`: raise: o reforço só aumenta. set: o valor que você digitar num atributo é o usado, mesmo que seja menor que o do jogador. Os automáticos continuam só aumentando.
+
+### Faixas ruins (o que não fazer)
+
+Há duas escalas: a do **perfil** (o número no editor, como CMRTE) e a **da partida** (os números do reforço).
+
+| Atributo | Faixa ruim no perfil | Na partida | O que acontece |
+|---|---|---|---|
+| Velocidade, Aceleração | cerca de 25 a 27 | 19,5 a 21 | o sorteio de cansaço dispara com frequência |
+| Velocidade | muito alto | acima de 123 | o número transborda e ele fica muito lento |
+| Finalização | acima de 23 a 35 | acima de 35 | chuta demais e o resultado piora |
+| Criatividade | | acima de 20 | o resultado piora (passes "ímã") |
+| Decisões | | acima de 18 | escolhas mais aleatórias |
+| Stamina | acima de 23 | | correr devolve energia |
+| Posicionamento, Marcação | | acima de 120 | transborda |
+| Flair | acima de 25 ou 26 | | uma conta fica negativa |
+| Versatilidade | acima de 27 | | a punição de posição vira bônus |
+| Agressividade | acima de 38 | | alto demais |
+| Temperamento | acima de 25 | | a confiança fica negativa |
+| Adaptabilidade, Lealdade | acima de 20 | | um sorteio sai errado |
+| Aptidão natural | acima de 46 | | a condição pode cair |
+
+Os tetos do reforço (coluna Máx.) já ficam fora da maioria destas faixas. Elas importam ao editar o perfil.

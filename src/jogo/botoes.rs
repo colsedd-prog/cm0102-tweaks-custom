@@ -1,6 +1,6 @@
 //! `profile_buttons`: items in the Action menu of a profile that add that person to, or take them out of, the match
-//! boost and attribute freeze name lists. The choice is written to tweaks.cfg as `first second [id]`, which the two
-//! features read again while the game runs.
+//! boost and attribute freeze name lists, or that person's club (not a human's) to the clubs to weaken. The choice is
+//! written to tweaks.cfg (`first second [id]`, or the club's name), which the features read again while the game runs.
 //!
 //! The menu is added at 0x874658, where every path of the profile build (0x870700) meets right after the game's own
 //! Action menu (ebp = menu, 0xffff when there is none). The click goes through the profile's handler (0x888260).
@@ -14,6 +14,7 @@ const CLICK: usize = 0x888260;
 const CLICK_BYTES: [u8; 7] = [0x6a, 0xff, 0x68, 0x9b, 0x2f, 0x96, 0x00];
 const BOOST: u16 = 0x51; // menu item ids (0x50 is "Make permanent")
 const FREEZE: u16 = 0x52;
+const WEAKEN: u16 = 0x53;
 const STAFF_COUNT: usize = 0xae2364;
 
 static mut WATCH: escolha::Watch = escolha::Watch::new();
@@ -65,21 +66,18 @@ fn parts<'a>(line: &'a str, key: &str) -> Option<(&'a str, &'a str)> {
     Some((value.trim(), comment))
 }
 
-/// Is there an entry for this id in the list?
-fn listed(key: &str, id: usize) -> bool {
+/// Is there an entry in the list that `same` recognises?
+fn listed(key: &str, same: &dyn Fn(&str) -> bool) -> bool {
     let Ok(bytes) = std::fs::read(config()) else { return false };
-    let tag = format!("[{id}]");
-    // Latin-1 or UTF-8 elsewhere in the file does not matter here: the tag is ASCII
     let text = String::from_utf8_lossy(&bytes);
-    text.lines().rev().find_map(|l| parts(l, key)).is_some_and(|(v, _)| v.split(',').any(|e| e.trim().ends_with(&tag)))
+    text.lines().rev().find_map(|l| parts(l, key)).is_some_and(|(v, _)| v.split(',').any(|e| same(&e.trim().to_lowercase())))
 }
 
-/// Adds `name [id]` to the list, or takes every entry of this id out of it. Other lines keep their exact bytes.
-fn toggle(key: &str, name: &str, id: usize) -> std::io::Result<bool> {
+/// Adds `entry` to the list, or takes every entry `same` recognises out of it. Other lines keep their exact bytes.
+fn toggle(key: &str, entry: &str, same: &dyn Fn(&str) -> bool) -> std::io::Result<bool> {
     let path = config();
     let bytes = std::fs::read(&path)?;
-    let tag = format!("[{id}]");
-    let add = !listed(key, id);
+    let add = !listed(key, same);
     let mut lines: Vec<Vec<u8>> = bytes.split(|&c| c == b'\n').map(|l| l.to_vec()).collect();
     let crlf = bytes.windows(2).any(|w| w == b"\r\n");
     // the last line of the key is the one that counts
@@ -92,9 +90,9 @@ fn toggle(key: &str, name: &str, id: usize) -> std::io::Result<bool> {
         }
         None => (String::new(), String::new()),
     };
-    let mut entries: Vec<String> = value.split(',').map(|e| e.trim().to_string()).filter(|e| !e.is_empty() && !e.ends_with(&tag)).collect();
+    let mut entries: Vec<String> = value.split(',').map(|e| e.trim().to_string()).filter(|e| !e.is_empty() && !same(&e.to_lowercase())).collect();
     if add {
-        entries.push(format!("{name} {tag}").trim().to_string());
+        entries.push(entry.to_string());
     }
     let mut line = format!("{key} = {}", entries.join(", "));
     if !comment.is_empty() {
@@ -120,6 +118,32 @@ fn toggle(key: &str, name: &str, id: usize) -> std::io::Result<bool> {
     Ok(add)
 }
 
+/// The person's club, if it is one that can be weakened: not a human manager's.
+unsafe fn other_club(person: usize) -> usize {
+    let club = d(person + 0x39);
+    if club < 0x10000 {
+        return 0;
+    }
+    let manager = d(club + 0xcf);
+    if manager >= 0x10000 && d(manager) + 16 >= d(STAFF_COUNT) {
+        0
+    } else {
+        club
+    }
+}
+
+/// Does a list entry mean this person?
+fn by_id(id: usize) -> impl Fn(&str) -> bool {
+    let tag = format!("[{id}]");
+    move |e| e.ends_with(&tag)
+}
+
+/// Does a list entry mean this club?
+unsafe fn by_club(club: usize) -> impl Fn(&str) -> bool {
+    let (long, short) = (escolha::club_name(club), escolha::club_short_name(club));
+    move |e| e == long || e == short
+}
+
 /// Portuguese is one of the game's languages 9 and 17.
 unsafe fn portuguese() -> bool {
     matches!(d(0x9eb2dc), 9 | 17)
@@ -141,7 +165,8 @@ unsafe extern "C" fn menu(regs: usize) {
     // boost needs a player sheet; freeze works on the database's staff (grey players are not developed daily)
     let boost = d(person + 0x61) != 0;
     let freeze = id < d(STAFF_COUNT);
-    if !boost && !freeze {
+    let club = other_club(person);
+    if !boost && !freeze && club == 0 {
         return;
     }
     let mut area = d(regs + 8) & 0xffff; // the saved ebp
@@ -172,7 +197,7 @@ unsafe extern "C" fn menu(regs: usize) {
     };
     let pt = portuguese();
     if boost {
-        add(match (listed("match_boost_players", id), pt) {
+        add(match (listed("match_boost_players", &by_id(id)), pt) {
             (false, false) => "Add match boost",
             (true, false) => "Remove match boost",
             (false, true) => "Reforco na partida",
@@ -180,12 +205,20 @@ unsafe extern "C" fn menu(regs: usize) {
         }, BOOST);
     }
     if freeze {
-        add(match (listed("attribute_freeze_players", id), pt) {
+        add(match (listed("attribute_freeze_players", &by_id(id)), pt) {
             (false, false) => "Freeze attributes",
             (true, false) => "Unfreeze attributes",
             (false, true) => "Congelar atributos",
             (true, true) => "Descongelar atributos",
         }, FREEZE);
+    }
+    if club != 0 {
+        add(match (listed("weaken_clubs", &by_club(club)), pt) {
+            (false, false) => "Weaken his club",
+            (true, false) => "Stop weakening his club",
+            (false, true) => "Enfraquecer o clube",
+            (true, true) => "Parar de enfraquecer",
+        }, WEAKEN);
     }
 }
 
@@ -210,14 +243,26 @@ unsafe extern "C" fn click(index: i32) -> i32 {
     if index16 == -1 || id == 0 {
         id = w(0xdd6bde) as u16;
     }
-    if id == BOOST || id == FREEZE {
+    if id == BOOST || id == FREEZE || id == WEAKEN {
         let parameter: unsafe extern "thiscall" fn(usize, usize) -> usize = core::mem::transmute(0x7ff010usize);
         let person = parameter(0xb74450, 0);
         if person >= 0x10000 {
-            let key = if id == BOOST { "match_boost_players" } else { "attribute_freeze_players" };
-            let who = name(person);
-            match toggle(key, &who, d(person)) {
-                Ok(added) => registro::linha(&format!("profile button: {who} [{}] {} {key}", d(person), if added { "added to" } else { "removed from" })),
+            let (key, entry, result) = if id == WEAKEN {
+                let club = other_club(person);
+                let entry = escolha::club_name(club);
+                if entry.is_empty() {
+                    return -4;
+                }
+                let result = toggle("weaken_clubs", &entry, &by_club(club));
+                ("weaken_clubs", entry, result)
+            } else {
+                let key = if id == BOOST { "match_boost_players" } else { "attribute_freeze_players" };
+                let entry = format!("{} [{}]", name(person), d(person)).trim().to_string();
+                let result = toggle(key, &entry, &by_id(d(person)));
+                (key, entry, result)
+            };
+            match result {
+                Ok(added) => registro::linha(&format!("profile button: {entry} {} {key}", if added { "added to" } else { "removed from" })),
                 Err(e) => registro::linha(&format!("profile button: could not write tweaks.cfg ({e})")),
             }
         }

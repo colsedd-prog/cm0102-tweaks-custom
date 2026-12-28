@@ -130,7 +130,14 @@ fn original_de(nome: &str) -> Option<&'static str> {
         "attribute_freeze_players" | "attribute_freeze_clubs" | "attribute_freeze_age" | "attribute_freeze_positions" | "attribute_freeze_sides" => "",
         "attribute_freeze_squad" | "match_boost_squad" => "all",
         "match_boost_age" | "match_boost_positions" | "match_boost_sides" | "holiday_return_date" => "",
-        "match_boost_grey" => "on",
+        "match_boost_grey" | "weaken_grey" => "on",
+        "weaken_opponents" => "off",
+        "weaken_clubs" | "weaken_players" | "weaken_age" | "weaken_positions" | "weaken_sides" => "",
+        "weaken_squad" => "all",
+        "weaken_condition" => "65",
+        "weaken_morale" => "1",
+        "weaken_attributes" => "100",
+        "match_boost_mode" => "raise",
         "holiday_return" | "profile_buttons" => "off",
         "holiday_return_match" => "competitive",
         "physio_heal_cap" => "0",
@@ -659,6 +666,30 @@ impl App {
         let f = |pt: String, e: String| Some(if en { e } else { pt });
         let x = g(nome);
         match nome {
+            "weaken_condition" => {
+                let (pt, e) = match x as u32 {
+                    0 => ("0: a condição não muda.", "0: condition is left as it is."),
+                    1..=39 => ("Abaixo de 40: quem sofre uma dividida se machuca na hora. O time se arrasta.", "Below 40: a player who is challenged gets injured at once. The team crawls."),
+                    40..=57 => ("40 a 57: erra muitos passes, chutes e desarmes desde o início; o computador quer substituir quem está assim.", "40 to 57: many bad passes, shots and tackles from the start; the computer wants to substitute players like this."),
+                    58..=74 => ("58 a 74: claramente cansado desde o início, erra bem mais e piora no 2º tempo. Boa faixa para um time pequeno vencer.", "58 to 74: clearly tired from the start, far more mistakes, worse in the 2nd half. A good band for a small club to win."),
+                    75..=89 => ("75 a 89: um pouco abaixo; cansa cedo.", "75 to 89: a little below par; tires early."),
+                    _ => ("90 a 100: praticamente normal.", "90 to 100: practically normal."),
+                };
+                f(pt.into(), e.into())
+            }
+            "weaken_morale" => {
+                let (pt, e) = match x as u32 {
+                    0 => ("0: o moral não muda.", "0: morale is left as it is."),
+                    1..=5 => ("Muito baixo: joga abaixo da própria habilidade e toma mais decisões ruins. O efeito é menor que o da condição e pode melhorar durante o jogo.", "Very low: plays below his ability and has more bad moments. A smaller effect than condition, and it can recover during the match."),
+                    6..=10 => ("Baixo ou neutro (10 é o meio).", "Low to neutral (10 is the middle)."),
+                    _ => ("Bom: isto ajuda o adversário.", "Good: this helps the other team."),
+                };
+                f(pt.into(), e.into())
+            }
+            "weaken_attributes" => f(
+                if x >= 100.0 { "100: os atributos não mudam.".into() } else { format!("Joga com {x:.0}% de cada atributo de partida (velocidade, passe, finalização...).") },
+                if x >= 100.0 { "100: attributes are left as they are.".into() } else { format!("Plays with {x:.0}% of every in-match attribute (pace, passing, finishing and so on).") },
+            ),
             "regen_names_min" => f(format!("Um país com {:.0} nomes ou mais no banco usa os próprios; com menos, pega emprestado de outro (o original exige mais de 100).", x),
                 format!("A country with {:.0} or more names in the database uses its own; with fewer, it borrows from another (the original needs more than 100).", x)),
             "multiple_instances" => {
@@ -1054,8 +1085,13 @@ impl App {
             self.controle(ui, k, true);
         }
         ui.add_space(8.0);
+        ui.label(RichText::new(self.t("Enfraquecer adversários", "Weaken other teams")).strong().size(15.0).color(VERDE()));
+        for k in ["weaken_opponents", "weaken_clubs", "weaken_players", "weaken_condition", "weaken_morale", "weaken_attributes", "weaken_squad", "weaken_grey", "weaken_age", "weaken_positions", "weaken_sides"] {
+            self.controle(ui, k, true);
+        }
+        ui.add_space(8.0);
         ui.label(RichText::new(self.t("Reforço na partida", "Match boost")).strong().size(15.0).color(VERDE()));
-        for k in ["match_boost", "match_boost_players", "match_boost_clubs", "match_boost_age", "match_boost_positions", "match_boost_sides", "match_boost_squad", "match_boost_grey", "match_boost_value"] {
+        for k in ["match_boost", "match_boost_players", "match_boost_clubs", "match_boost_age", "match_boost_positions", "match_boost_sides", "match_boost_squad", "match_boost_grey", "match_boost_value", "match_boost_mode"] {
             self.controle(ui, k, true);
         }
         egui::CollapsingHeader::new(self.t("Reforço por atributo", "Boost per attribute")).show(ui, |ui| {

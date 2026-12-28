@@ -53,6 +53,24 @@ unsafe fn text(at: usize, max: usize) -> String {
     core::slice::from_raw_parts(at as *const u8, max).iter().take_while(|&&c| c != 0).map(|&c| c as char).collect::<String>().trim().to_lowercase()
 }
 
+/// The club's long name, lower case ("" if none).
+pub(crate) unsafe fn club_name(club: usize) -> String {
+    if club < 0x10000 {
+        String::new()
+    } else {
+        text(club + 4, 51)
+    }
+}
+
+/// The club's short name, lower case.
+pub(crate) unsafe fn club_short_name(club: usize) -> String {
+    if club < 0x10000 {
+        String::new()
+    } else {
+        text(club + 0x38, 26)
+    }
+}
+
 pub(crate) fn names(v: &str) -> Vec<String> {
     v.split(',').map(|n| n.trim().to_lowercase()).filter(|n| !n.is_empty()).collect()
 }
@@ -144,13 +162,13 @@ impl Group {
     /// Takes one of this group's list and filter keys; anything else is ignored.
     pub(crate) fn key(&mut self, key: &str, v: &str) {
         match key {
-            "match_boost_players" | "attribute_freeze_players" => self.players = names(v).iter().map(|e| who(e)).collect(),
-            "match_boost_clubs" | "attribute_freeze_clubs" => self.clubs = names(v),
-            "match_boost_age" | "attribute_freeze_age" => self.age = ages(v),
-            "match_boost_positions" | "attribute_freeze_positions" => self.positions = positions(v),
-            "match_boost_sides" | "attribute_freeze_sides" => self.sides = sides(v),
-            "match_boost_squad" | "attribute_freeze_squad" => self.squad = match v { "first" => 1, "reserves" => 2, _ => 0 },
-            "match_boost_grey" => self.grey = v != "off",
+            "match_boost_players" | "attribute_freeze_players" | "weaken_players" => self.players = names(v).iter().map(|e| who(e)).collect(),
+            "match_boost_clubs" | "attribute_freeze_clubs" | "weaken_clubs" => self.clubs = names(v),
+            "match_boost_age" | "attribute_freeze_age" | "weaken_age" => self.age = ages(v),
+            "match_boost_positions" | "attribute_freeze_positions" | "weaken_positions" => self.positions = positions(v),
+            "match_boost_sides" | "attribute_freeze_sides" | "weaken_sides" => self.sides = sides(v),
+            "match_boost_squad" | "attribute_freeze_squad" | "weaken_squad" => self.squad = match v { "first" => 1, "reserves" => 2, _ => 0 },
+            "match_boost_grey" | "weaken_grey" => self.grey = v != "off",
             _ => {}
         }
     }
@@ -206,7 +224,7 @@ impl Group {
         found
     }
 
-    unsafe fn passes(&self, person: usize) -> bool {
+    pub(crate) unsafe fn passes(&self, person: usize) -> bool {
         let filtered = self.age.is_some() || self.positions != 0 || self.sides != 0 || self.squad != 0;
         if person < 0x10000 {
             return !filtered;

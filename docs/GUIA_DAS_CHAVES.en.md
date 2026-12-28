@@ -928,3 +928,41 @@ Per attribute (0 = automatic, -1 = leave it alone, else the value):
 - `match_boost_players`: Players who get the boost. Names separated by commas. For repeated names: john smith@arsenal (club), john smith:23 (age) or [1234] (the person's id, shown in tweaks.log).
 
 Freeze, boost, the physio cap and holiday return are read again when tweaks.cfg is saved, while the game runs. Other keys still need a restart.
+
+## Weaken other teams
+
+- `weaken_opponents`: on: every team playing against a human manager starts with the condition, morale and attributes below. The computer picks its team as usual, because they change only when the match starts.
+- `weaken_clubs`: Clubs that always play weakened, separated by commas, as the game shows them.
+- `weaken_players`: Players who always play weakened. Repeated names: john smith@arsenal, john smith:23 or [1234].
+- `weaken_age`: Only this age or range: 21, 18-23, 30+ or -21. Empty = no filter.
+- `weaken_positions`: Only these positions: gk, sw, d, dm, m, am, st, wb. Empty = no filter.
+- `weaken_sides`: Only these sides: right, left, centre. Empty = no filter.
+- `weaken_squad`: all: both; first: those not in the reserves; reserves: only the reserves.
+- `weaken_grey`: off: grey players are not weakened through the groups (clubs, opponents).
+- `weaken_condition`: Condition at kick-off, in %. Below 40 any challenge injures. The player is likely to stay tired after the match and recover over the following days. 0 = leave it.
+- `weaken_morale`: Morale at kick-off, 1 to 20. 0 = leave it.
+- `weaken_attributes`: Share of every attribute used in the match. Profiles don't change.
+
+- `match_boost_mode`: raise: the boost only raises. set: a value you type for an attribute is the one used, even if lower than the player's. Automatic ones still only raise.
+
+### Bad ranges (what to avoid)
+
+There are two scales: the **profile** one (the number in an editor such as CMRTE) and the **match** one (the boost numbers).
+
+| Attribute | Bad on the profile | In the match | What happens |
+|---|---|---|---|
+| Pace, Acceleration | about 25 to 27 | 19.5 to 21 | the tiredness roll fires often |
+| Pace | very high | above 123 | the number overflows and he becomes very slow |
+| Finishing | above 23 to 35 | above 35 | too many shots, worse results |
+| Creativity | | above 20 | worse results ("magnet" passes) |
+| Decisions | | above 18 | noisier choices |
+| Stamina | above 23 | | running restores energy |
+| Positioning, Marking | | above 120 | overflows |
+| Flair | above 25 or 26 | | a formula turns negative |
+| Versatility | above 27 | | the position penalty becomes a bonus |
+| Aggression | above 38 | | too high |
+| Temperament | above 25 | | his confidence turns negative |
+| Adaptability, Loyalty | above 20 | | a random roll goes wrong |
+| Natural Fitness | above 46 | | condition may drop |
+
+The boost ceilings (the Max column) already stay clear of most of these. They matter when you edit profiles.

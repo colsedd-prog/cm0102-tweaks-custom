@@ -240,6 +240,54 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "Data da volta, dd/mm/aaaa, para holiday_return = date. Precisa ser depois do início das férias.",
             "Return date, dd/mm/yyyy, for holiday_return = date. It must be after the holiday starts.",
         ),
+        "weaken_opponents" => (
+            "on: todo time que joga contra um gerente humano entra com a condição, o moral e os atributos abaixo. O computador escala normalmente, porque só mudam quando a partida começa.",
+            "on: every team playing against a human manager starts with the condition, morale and attributes below. The computer picks its team as usual, because they change only when the match starts.",
+        ),
+        "weaken_clubs" => (
+            "Clubes que sempre jogam enfraquecidos, separados por vírgula, como no jogo.",
+            "Clubs that always play weakened, separated by commas, as the game shows them.",
+        ),
+        "weaken_players" => (
+            "Jogadores que sempre jogam enfraquecidos. Nomes repetidos: john smith@arsenal, john smith:23 ou [1234].",
+            "Players who always play weakened. Repeated names: john smith@arsenal, john smith:23 or [1234].",
+        ),
+        "weaken_age" => (
+            "Só esta idade ou faixa: 21, 18-23, 30+ ou -21. Vazio = sem filtro.",
+            "Only this age or range: 21, 18-23, 30+ or -21. Empty = no filter.",
+        ),
+        "weaken_positions" => (
+            "Só estas posições: gk, sw, d, dm, m, am, st, wb. Vazio = sem filtro.",
+            "Only these positions: gk, sw, d, dm, m, am, st, wb. Empty = no filter.",
+        ),
+        "weaken_sides" => (
+            "Só estes lados: right, left, centre. Vazio = sem filtro.",
+            "Only these sides: right, left, centre. Empty = no filter.",
+        ),
+        "weaken_squad" => (
+            "all: os dois; first: quem não está nos reservas; reserves: só os reservas.",
+            "all: both; first: those not in the reserves; reserves: only the reserves.",
+        ),
+        "weaken_grey" => (
+            "off: jogadores cinzentos não são enfraquecidos pelos grupos (clubes, adversários).",
+            "off: grey players are not weakened through the groups (clubs, opponents).",
+        ),
+        "weaken_condition" => (
+            "Condição no começo da partida, em %. Abaixo de 40 há lesão em qualquer dividida. Depois do jogo o jogador fica cansado e se recupera com os dias. 0 = não mudar.",
+            "Condition at kick-off, in %. Below 40 any challenge injures. The player is likely to stay tired after the match and recover over the following days. 0 = leave it.",
+        ),
+        "weaken_morale" => (
+            "Moral no começo da partida, de 1 a 20. 0 = não mudar.",
+            "Morale at kick-off, 1 to 20. 0 = leave it.",
+        ),
+        "weaken_attributes" => (
+            "Porcentagem de cada atributo usado na partida. O perfil não muda.",
+            "Share of every attribute used in the match. Profiles don't change.",
+        ),
+        "match_boost_mode" => (
+            "raise: o reforço só aumenta. set: o valor que você digitar num atributo é o usado, mesmo que seja menor que o do jogador. Os automáticos continuam só aumentando.",
+            "raise: the boost only raises. set: a value you type for an attribute is the one used, even if lower than the player's. Automatic ones still only raise.",
+        ),
         "stadium_shrink" => (
             "No original, o clube endividado por muito tempo fecha parte de uma arquibancada (a capacidade cai e os lugares voltam ao teto de expansão), e isso se repete enquanto durar a dívida, até uns 2.750 lugares: clube de primeira divisão com estádio de 2.500. Fechar não economiza dinheiro nenhum. Não encolhe: o estádio fica como está; o resto da crise continua igual (o treino pode cair e o aquecimento pode ser retirado).",
             "In the original, a club in debt for a long time closes part of a stand (the capacity drops and the places go back to the expansion limit), and this repeats while the debt lasts, down to about 2,750 places: a top-division club with a 2,500 stadium. Closing saves no money at all. Doesn't shrink: the stadium stays as it is; the rest of the crisis is the same (training can drop and undersoil heating can be removed).",

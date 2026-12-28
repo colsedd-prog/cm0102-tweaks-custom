@@ -6,8 +6,8 @@
 //! 63 move skills from them. That one call is redirected here, so what we raise flows into everything derived.
 //!
 //! One number for every attribute would hurt: the engine stores some on smaller scales, rolls random(20 - value) with
-//! others and keeps some results in a signed byte. So each has its own ceiling, an attribute is never lowered, and
-//! aggression and flair are left alone.
+//! others and keeps some results in a signed byte. So each has its own ceiling, an attribute is only lowered with
+//! `match_boost_mode = set` and a value typed for it, and aggression and flair are left alone unless typed.
 
 use super::*;
 
@@ -17,6 +17,7 @@ const ATTRIBUTES: usize = 0x6ec010;
 static mut WATCH: escolha::Watch = escolha::Watch::new();
 static mut GROUP: escolha::Group = escolha::Group::new();
 static mut VALUE: f32 = 45.0;
+static mut EXACT: bool = false; // match_boost_mode = set: typed per-attribute values may also lower
 
 /// (tweaks.cfg key, match player offset, automatic target, hard maximum). Automatic f32::MAX = `match_boost_value`,
 /// 0 = left alone. The maximums are where the engine starts to misbehave.
@@ -63,6 +64,11 @@ static mut OWN: [f32; 34] = [0.0; 34];
 unsafe extern "thiscall" fn attributes(player: usize) {
     let original: unsafe extern "thiscall" fn(usize) = core::mem::transmute(ATTRIBUTES);
     original(player);
+    boost(player);
+    fraqueza::attributes(player, ATTRIBUTE_TABLE.iter().map(|a| a.1)); // after the boost: weakening wins
+}
+
+unsafe fn boost(player: usize) {
     read();
     let group = &mut *core::ptr::addr_of_mut!(GROUP);
     if !group.any() || !group.has(d(player + 0x69), d(player + 0xf9), "match boost") {
@@ -78,7 +84,7 @@ unsafe extern "thiscall" fn attributes(player: usize) {
             VALUE.min(automatic)
         };
         let at = (player + offset) as *mut f32;
-        if core::ptr::read_unaligned(at) < target {
+        if core::ptr::read_unaligned(at) < target || (EXACT && wanted > 0.0) {
             core::ptr::write_unaligned(at, target);
         }
     }
@@ -93,9 +99,11 @@ unsafe fn read() {
     *group = escolha::Group::new();
     *own = [0.0; 34];
     VALUE = 45.0;
+    EXACT = false;
     for (k, v) in &pairs {
         match k.as_str() {
             "match_boost" => group.human = v == "human",
+            "match_boost_mode" => EXACT = v == "set",
             "match_boost_value" => VALUE = v.parse::<u32>().map_or(VALUE, |n| n.clamp(1, 120) as f32),
             key => {
                 if let Some(i) = ATTRIBUTE_TABLE.iter().position(|a| a.0 == key) {
