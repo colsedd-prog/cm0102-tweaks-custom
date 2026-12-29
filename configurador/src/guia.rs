@@ -132,6 +132,10 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "on: o botão Clear Squad da tela do elenco vira Assistant: melhor time, time mais em forma, time sub-21 e limpar.",
             "on: the squad screen's Clear Squad button becomes Assistant: pick best team, most match-fit team, under-21 team, and clear squad.",
         ),
+        "staff_contract_view" => (
+            "on: a busca de comissão ganha no menu View a visão Contract (clube, salário, fim do contrato, rescisão). Clicar no título da coluna ordena por ela; a última coluna é a reputação.",
+            "on: the staff search gets a Contract view in its View menu (club, wage, contract expiry, releases). Click a column heading to sort by it; the last column is reputation.",
+        ),
         "status_tags_fix" => (
             "on: a situação do jogador (Unh, Wnt, Bid, Abs) deixa de aparecer como um quadrado vazio na visão de posições. Vale ao abrir o jogo.",
             "on: a player's status (Unh, Wnt, Bid, Abs) no longer shows as an empty square in the position view. Takes effect when the game starts.",
