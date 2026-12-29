@@ -925,6 +925,11 @@ Por atributo (0 = automático, -1 = não mexer, senão o valor):
 - `holiday_return`: Encerra as férias sozinho: before_match antes da próxima partida do seu time, after_match depois dela, date na data abaixo.
 - `holiday_return_match`: Que partidas contam: competitive (oficiais), any (amistosos também), league, cup (copas nacionais) ou continental.
 - `holiday_return_date`: Data da volta, dd/mm/aaaa, para holiday_return = date. Precisa ser depois do início das férias.
+- `holiday_screen`: on: a tela "Vai sair de férias?" do jogo ganha as linhas de retorno: quando voltar, o tipo de partida, a competição ou a data. O que se escolhe ali é gravado no tweaks.cfg.
+- `holiday_return_competition`: Para holiday_return = matchday: só os jogos desta competição (o nome como no jogo). Vazio: qualquer competição do tipo de holiday_return_match.
+- `assistant_button`: on: o botão Clear Squad da tela do elenco vira Assistant: melhor time, time mais em forma, time sub-21 e limpar.
+- `status_tags_fix`: on: a situação do jogador (Unh, Wnt, Bid, Abs) deixa de aparecer como um quadrado vazio na visão de posições. Vale ao abrir o jogo.
+- `match_boost_limits`: off: os valores digitados por atributo não são cortados no máximo da tabela (vão até 120). Acima do máximo o motor pode se comportar mal; decisões acima de 18 dão escolhas mais erráticas.
 - `match_boost_players`: Jogadores que recebem o reforço. Nomes separados por vírgula. Para nomes repetidos: john smith@arsenal (clube), john smith:23 (idade) ou [1234] (número da pessoa, que o tweaks.log mostra).
 
 Congelamento, reforço, limite do fisioterapeuta e volta das férias são relidos quando o tweaks.cfg é salvo, com o jogo aberto. As outras chaves só valem depois de reabrir o jogo.

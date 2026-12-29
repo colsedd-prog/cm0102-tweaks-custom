@@ -118,6 +118,40 @@ fn toggle(key: &str, entry: &str, same: &dyn Fn(&str) -> bool) -> std::io::Resul
     Ok(add)
 }
 
+/// Writes `key = value`, keeping the line's comment and every other line as it is.
+pub(crate) fn set(key: &str, value: &str) -> std::io::Result<()> {
+    let path = config();
+    let bytes = std::fs::read(&path)?;
+    let mut lines: Vec<Vec<u8>> = bytes.split(|&c| c == b'\n').map(|l| l.to_vec()).collect();
+    let crlf = bytes.windows(2).any(|w| w == b"\r\n");
+    let found = lines.iter().rposition(|l| parts(&String::from_utf8_lossy(l), key).is_some());
+    let comment = found.map_or(String::new(), |i| {
+        let line = String::from_utf8_lossy(lines[i].strip_suffix(b"\r").unwrap_or(&lines[i])).into_owned();
+        parts(&line, key).map_or(String::new(), |(_, c)| c.to_string())
+    });
+    let mut line = format!("{key} = {value}");
+    if !comment.is_empty() {
+        line.push_str("  ");
+        line.push_str(&comment);
+    }
+    if crlf {
+        line.push('\r');
+    }
+    match found {
+        Some(i) => lines[i] = line.into_bytes(),
+        None => {
+            if lines.last().is_some_and(|l| l.is_empty()) {
+                lines.pop();
+            }
+            lines.push(line.into_bytes());
+            lines.push(Vec::new());
+        }
+    }
+    let temporary = path.with_extension("cfg.tmp");
+    std::fs::write(&temporary, lines.join(&b'\n'))?;
+    std::fs::rename(&temporary, &path)
+}
+
 /// The person's club, if it is one that can be weakened: not a human manager's.
 unsafe fn other_club(person: usize) -> usize {
     let club = d(person + 0x39);

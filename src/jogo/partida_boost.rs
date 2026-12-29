@@ -6,7 +6,8 @@
 //! 63 move skills from them. That one call is redirected here, so what we raise flows into everything derived.
 //!
 //! One number for every attribute would hurt: the engine stores some on smaller scales, rolls random(20 - value) with
-//! others and keeps some results in a signed byte. So each has its own ceiling, an attribute is only lowered with
+//! others and keeps some results in a signed byte. So each has its own ceiling (`match_boost_limits = off` lifts it
+//! for typed values, up to 120), an attribute is only lowered with
 //! `match_boost_mode = set` and a value typed for it, and aggression and flair are left alone unless typed.
 
 use super::*;
@@ -18,6 +19,7 @@ static mut WATCH: escolha::Watch = escolha::Watch::new();
 static mut GROUP: escolha::Group = escolha::Group::new();
 static mut VALUE: f32 = 45.0;
 static mut EXACT: bool = false; // match_boost_mode = set: typed per-attribute values may also lower
+static mut LIMITS: bool = true; // match_boost_limits = off: typed values are not cut at the maximums
 
 /// (tweaks.cfg key, match player offset, automatic target, hard maximum). Automatic f32::MAX = `match_boost_value`,
 /// 0 = left alone. The maximums are where the engine starts to misbehave.
@@ -77,7 +79,7 @@ unsafe fn boost(player: usize) {
     let own = &*core::ptr::addr_of!(OWN);
     for (&(_, offset, automatic, maximum), &wanted) in ATTRIBUTE_TABLE.iter().zip(own) {
         let target = if wanted > 0.0 {
-            wanted.min(maximum)
+            wanted.min(if LIMITS { maximum } else { 120.0 })
         } else if wanted < 0.0 {
             continue;
         } else {
@@ -100,10 +102,12 @@ unsafe fn read() {
     *own = [0.0; 34];
     VALUE = 45.0;
     EXACT = false;
+    LIMITS = true;
     for (k, v) in &pairs {
         match k.as_str() {
             "match_boost" => group.human = v == "human",
             "match_boost_mode" => EXACT = v == "set",
+            "match_boost_limits" => LIMITS = v != "off",
             "match_boost_value" => VALUE = v.parse::<u32>().map_or(VALUE, |n| n.clamp(1, 120) as f32),
             key => {
                 if let Some(i) = ATTRIBUTE_TABLE.iter().position(|a| a.0 == key) {

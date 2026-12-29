@@ -120,6 +120,26 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "full: todo dia os jogadores não lesionados dos elencos humanos voltam a 100% de forma e condição, sem cansaço acumulado. A condição ainda cai durante a partida. original = o jogo.",
             "full: every day the uninjured players of the human squads go back to 100% fitness and condition, with no accumulated fatigue. Condition still drops during a match. original = the game.",
         ),
+        "holiday_screen" => (
+            "on: a tela \"Vai sair de férias?\" do jogo ganha as linhas de retorno: quando voltar, o tipo de partida, a competição ou a data. O que se escolhe ali é gravado no tweaks.cfg.",
+            "on: the game's \"Go on holiday ?\" screen gets rows for when to return, the type of match, and the competition or date. What you pick there is written to tweaks.cfg.",
+        ),
+        "holiday_return_competition" => (
+            "Para holiday_return = matchday: só os jogos desta competição (o nome como no jogo). Vazio: qualquer competição do tipo de holiday_return_match.",
+            "For holiday_return = matchday: only matches of this competition (its name as in the game). Empty: any competition of the holiday_return_match type.",
+        ),
+        "assistant_button" => (
+            "on: o botão Clear Squad da tela do elenco vira Assistant: melhor time, time mais em forma, time sub-21 e limpar.",
+            "on: the squad screen's Clear Squad button becomes Assistant: pick best team, most match-fit team, under-21 team, and clear squad.",
+        ),
+        "status_tags_fix" => (
+            "on: a situação do jogador (Unh, Wnt, Bid, Abs) deixa de aparecer como um quadrado vazio na visão de posições. Vale ao abrir o jogo.",
+            "on: a player's status (Unh, Wnt, Bid, Abs) no longer shows as an empty square in the position view. Takes effect when the game starts.",
+        ),
+        "match_boost_limits" => (
+            "off: os valores digitados por atributo não são cortados no máximo da tabela (vão até 120). Acima do máximo o motor pode se comportar mal; decisões acima de 18 dão escolhas mais erráticas.",
+            "off: values typed per attribute are not cut at the table's maximum (they go up to 120). Above the maximum the engine can misbehave; decisions above 18 give noisier choices.",
+        ),
         "profile_buttons" => (
             "on: o menu Action de um perfil ganha itens para pôr ou tirar a pessoa do reforço na partida e do congelamento de atributos. A escolha é gravada no tweaks.cfg como nome [número].",
             "on: a profile's Action menu gets items that add the person to, or remove them from, match boost and attribute freeze. The choice is written to tweaks.cfg as name [id].",
