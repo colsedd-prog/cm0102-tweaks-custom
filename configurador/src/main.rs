@@ -143,6 +143,9 @@ fn original_de(nome: &str) -> Option<&'static str> {
         "physio_heal_cap" => "0",
         "match_boost_players" | "match_boost_clubs" => "",
         "match_boost_value" => "45",
+        "match_boost_limits" => "on",
+        "holiday_screen" | "assistant_button" | "staff_contract_view" | "status_tags_fix" => "off",
+        "holiday_return_competition" => "",
         n if n.starts_with("match_boost_") => "0",
         "loan_list" => "any",
         "regen_ca_min" => "0",
@@ -1081,7 +1084,7 @@ impl App {
         }
         ui.add_space(8.0);
         ui.label(RichText::new(self.t("Atributos e fisioterapia", "Attributes and physios")).strong().size(15.0).color(VERDE()));
-        for k in ["profile_buttons", "attribute_freeze", "attribute_freeze_players", "attribute_freeze_clubs", "attribute_freeze_age", "attribute_freeze_positions", "attribute_freeze_sides", "attribute_freeze_squad", "keep_attributes_over_20", "physio_heal_cap"] {
+        for k in ["profile_buttons", "assistant_button", "status_tags_fix", "staff_contract_view", "attribute_freeze", "attribute_freeze_players", "attribute_freeze_clubs", "attribute_freeze_age", "attribute_freeze_positions", "attribute_freeze_sides", "attribute_freeze_squad", "keep_attributes_over_20", "physio_heal_cap"] {
             self.controle(ui, k, true);
         }
         ui.add_space(8.0);
@@ -1091,7 +1094,7 @@ impl App {
         }
         ui.add_space(8.0);
         ui.label(RichText::new(self.t("Reforço na partida", "Match boost")).strong().size(15.0).color(VERDE()));
-        for k in ["match_boost", "match_boost_players", "match_boost_clubs", "match_boost_age", "match_boost_positions", "match_boost_sides", "match_boost_squad", "match_boost_grey", "match_boost_value", "match_boost_mode"] {
+        for k in ["match_boost", "match_boost_players", "match_boost_clubs", "match_boost_age", "match_boost_positions", "match_boost_sides", "match_boost_squad", "match_boost_grey", "match_boost_value", "match_boost_mode", "match_boost_limits"] {
             self.controle(ui, k, true);
         }
         egui::CollapsingHeader::new(self.t("Reforço por atributo", "Boost per attribute")).show(ui, |ui| {
@@ -1101,7 +1104,7 @@ impl App {
         });
         ui.add_space(8.0);
         ui.label(RichText::new(self.t("Férias (o auxiliar)", "Holiday (the assistant)")).strong().size(15.0).color(VERDE()));
-        for k in ["holiday_keep_squad", "holiday_sell_listed_only", "holiday_reject_below_asking", "holiday_loan_listed", "holiday_stop_national", "holiday_job_level", "holiday_job_region", "holiday_return", "holiday_return_match", "holiday_return_date"] {
+        for k in ["holiday_screen", "holiday_keep_squad", "holiday_sell_listed_only", "holiday_reject_below_asking", "holiday_loan_listed", "holiday_stop_national", "holiday_job_level", "holiday_job_region", "holiday_return", "holiday_return_match", "holiday_return_competition", "holiday_return_date"] {
             self.controle(ui, k, true);
         }
     }

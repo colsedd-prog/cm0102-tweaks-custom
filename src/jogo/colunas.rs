@@ -8,7 +8,9 @@ const AREA: usize = 0x55fba0;
 const CALLS: [usize; 6] = [0x45a106, 0x45a44d, 0x45a622, 0x45a87b, 0x45ab26, 0x45ae41];
 const TAGS: [(usize, &[u8]); 5] = [(0x98e8e0, b"Fut "), (0x98e8e8, b"Unh "), (0x98e8f0, b"Bos "), (0x98e8f8, b"Ret "), (0x98e97c, b"Tir ")];
 
-static mut LOGGED: Vec<Vec<u8>> = Vec::new();
+/// (the game's table, our widened copy). The game's tables can sit in read-only memory (writing there crashed a modded
+/// exe), so they are never changed; each distinct table gets one copy, kept for as long as the game runs.
+static mut COPIES: Vec<(Vec<u8>, &'static mut [u8])> = Vec::new();
 
 /// In a layout of repeated (pick, status, name, position) columns, gives the status column part of the name's width.
 fn widen(weights: &mut [u8]) -> bool {
@@ -37,14 +39,21 @@ unsafe extern "thiscall" fn area(this: usize, x1: usize, y1: usize, x2: usize, y
     let original: unsafe extern "thiscall" fn(usize, usize, usize, usize, usize, usize, *mut u8, usize, usize, usize, usize, usize) -> usize =
         core::mem::transmute(AREA);
     let count = columns & 0xff;
+    let mut weights = weights;
     if !weights.is_null() && (8..=32).contains(&count) {
-        let list = core::slice::from_raw_parts_mut(weights, count);
-        let logged = &mut *core::ptr::addr_of_mut!(LOGGED);
-        if logged.len() < 12 && !logged.iter().any(|l| l == list) {
-            logged.push(list.to_vec());
-            registro::linha(&format!("status_tags_fix: squad columns {list:?}"));
+        let list = core::slice::from_raw_parts(weights, count);
+        let copies = &mut *core::ptr::addr_of_mut!(COPIES);
+        if let Some((_, copy)) = copies.iter_mut().find(|(game, _)| game == list) {
+            weights = copy.as_mut_ptr();
+        } else {
+            let mut wide = list.to_vec();
+            if copies.len() < 32 && widen(&mut wide) {
+                registro::linha(&format!("status_tags_fix: squad columns {list:?} -> {wide:?}"));
+                let copy: &'static mut [u8] = Box::leak(wide.into_boxed_slice());
+                weights = copy.as_mut_ptr();
+                copies.push((list.to_vec(), copy));
+            }
         }
-        widen(list);
     }
     original(this, x1, y1, x2, y2, columns, weights, rows, a, b_, c, e)
 }
