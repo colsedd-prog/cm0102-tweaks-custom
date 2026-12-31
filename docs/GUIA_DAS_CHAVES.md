@@ -528,6 +528,8 @@ Valores: `original` (Original (de qualquer nível)), `level` (Do nível do cinze
 
 A chance de um cinzento nascer acima do nível do clube: o jogador que se destaca no meio dos outros. Ele sai do mesmo sorteio do jogo, que é fixo por clube e posição: o cinzento-surpresa é o mesmo a cada partida enquanto a vaga existir, e dá para efetivá-lo. Só com os cinzentos no nível do clube. 0 = nunca.
 
+Os cinzentos-surpresa aparecem com `**` depois do nome na tela do elenco.
+
 Valores: de 0 a 100 (inteiro). Padrão: `2`.
 
 ### Surpresa: a partir de (CA acima do nível) — `grey_players_surprise_min`

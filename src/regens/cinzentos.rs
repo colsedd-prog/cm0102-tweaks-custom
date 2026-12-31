@@ -85,20 +85,73 @@ pub(crate) unsafe fn nivel(clube: usize) -> Option<i32> {
     Some(cas.iter().sum::<i32>() / cas.len() as i32)
 }
 
+/// O nível de partida de um cinzento do clube (o do elenco ou o da reputação, o maior) e de onde saiu.
+unsafe fn base(clube: usize) -> (i32, &'static str) {
+    let selecao: unsafe extern "C" fn(usize) -> i32 = core::mem::transmute(0x53b900usize);
+    let rep = w(clube + 0x80) as i32;
+    let pela_rep = if selecao(clube) != 0 { rep / 100 + 40 } else { rep * 16 / 1000 + 20 };
+    match nivel(clube) {
+        Some(n) if n >= pela_rep => (n, "squad"),
+        _ => (pela_rep, "reputation"),
+    }
+}
+
+/// A surpresa não fica gravada: é o cinzento com o CA acima do nível em pelo menos o bônus mínimo (e acima da faixa
+/// normal do grey_players_spread).
+unsafe fn e_surpresa(pessoa: usize) -> bool {
+    let (chance, min, _) = SURPRESA;
+    if chance <= 0 || pessoa < 0x10000 || d(pessoa) < d(0xae2364) {
+        return false;
+    }
+    let (ficha, clube) = (d(pessoa + 0x61), d(pessoa + 0x39));
+    ficha >= 0x10000 && clube >= 0x10000 && w(ficha + 5) as i32 - base(clube).0 >= min.max(ESPALHAR / 2 + 1)
+}
+
+// As duas chamadas de format_staff_name na lista do elenco: a sem estrela e a do destaque do clube (que depois ganha
+// um `*` do próprio jogo).
+const FORMATAR: usize = 0x53dba0;
+const NOME_SEM_ESTRELA: usize = 0x45b8b8;
+const NOME_COM_ESTRELA: usize = 0x45b87b;
+
+unsafe fn formatar(pessoa: usize, saida: *mut u8, tamanho: usize, estilo: usize, estrelas: &[u8]) {
+    let original: unsafe extern "C" fn(usize, *mut u8, usize, usize) = core::mem::transmute(FORMATAR);
+    original(pessoa, saida, tamanho, estilo);
+    if e_surpresa(pessoa) {
+        let n = (0..tamanho).find(|&i| *saida.add(i) == 0).unwrap_or(tamanho);
+        if n + estrelas.len() < tamanho {
+            core::ptr::copy_nonoverlapping(estrelas.as_ptr(), saida.add(n), estrelas.len());
+        }
+    }
+}
+
+unsafe extern "C" fn nome_sem_estrela(pessoa: usize, saida: *mut u8, tamanho: usize, estilo: usize) {
+    formatar(pessoa, saida, tamanho, estilo, b"**\0");
+}
+
+unsafe extern "C" fn nome_com_estrela(pessoa: usize, saida: *mut u8, tamanho: usize, estilo: usize) {
+    formatar(pessoa, saida, tamanho, estilo, b"*\0");
+}
+
+/// Os cinzentos-surpresa aparecem com `**` na tela do elenco (a estrela do jogo, em dobro).
+unsafe fn marcar_surpresas() {
+    for (em, nova) in [(NOME_SEM_ESTRELA, nome_sem_estrela as *const () as usize), (NOME_COM_ESTRELA, nome_com_estrela as *const () as usize)] {
+        if crate::chamada::vai_para(em, FORMATAR) {
+            crate::chamada::trocar(em, nova);
+        } else {
+            registro::linha("grey surprise stars: the squad list differs from 3.9.68; no stars");
+        }
+    }
+}
+
 /// No lugar do CA da original (o trecho de `instalar` chama com o clube, as marcas de jovem e de reserva e o CA dela).
 /// O nível é o maior entre o do elenco e o da reputação, pela fórmula de cima da original (reputação acima de 5000) para
 /// qualquer reputação: R × 0,016 + 20 no clube, R / 100 + 40 na seleção, sem o degrau e sem negativo. A reputação segura
 /// o grande clube de liga não carregada, que no banco mínimo tem poucos reais (o Corinthians com média 95). O `rand` é o
 /// da CRT, que a original semeia por clube e grupo antes de cada cinzento: o mesmo clube continua recebendo os mesmos.
 unsafe extern "C" fn ca_do_cinzento(clube: usize, _jovem: i32, _reserva: i32, original: i32) -> i32 {
-    let selecao: unsafe extern "C" fn(usize) -> i32 = core::mem::transmute(0x53b900usize);
     let rand: unsafe extern "C" fn() -> i32 = core::mem::transmute(0x946a04usize);
     let rep = w(clube + 0x80) as i32;
-    let pela_rep = if selecao(clube) != 0 { rep / 100 + 40 } else { rep * 16 / 1000 + 20 };
-    let (base, fonte) = match nivel(clube) {
-        Some(n) if n >= pela_rep => (n, "squad"),
-        _ => (pela_rep, "reputation"),
-    };
+    let (base, fonte) = base(clube);
     let mut ca = (base + if ESPALHAR > 0 { rand() % (ESPALHAR + 1) - ESPALHAR / 2 } else { 0 }).clamp(1, 200);
     let (chance, min, max) = SURPRESA;
     let surpresa = chance > 0 && rand() % 100 < chance;
@@ -130,5 +183,6 @@ pub unsafe fn instalar() -> bool {
     c.extend_from_slice(&(0x90e6dcusize.wrapping_sub(fim) as i32).to_le_bytes());
     core::ptr::copy_nonoverlapping(c.as_ptr(), t, c.len());
     crate::desviar(0x90e6d4, t as usize);
+    marcar_surpresas();
     true
 }

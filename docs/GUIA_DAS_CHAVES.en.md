@@ -528,6 +528,8 @@ Values: `original` (Original (from any level)), `level` (At the grey player's le
 
 The chance of a grey player being born above the club's level: the one who stands out among the others. It comes from the game's own draw, which is fixed per club and position: the surprise grey player is the same in every match while the place exists, and he can be made permanent. Only with grey players at the club's level. 0 = never.
 
+Surprise grey players show `**` after their name on the squad screen.
+
 Values: from 0 to 100 (whole number). Default: `2`.
 
 ### Surprise: from (CA above the level) — `grey_players_surprise_min`
