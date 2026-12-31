@@ -1,28 +1,39 @@
-//! `boost_screen`: the match boost on a screen of the game, opened from the Action menu of any profile ("Match boost
-//! screen"). General tab: on/off, the value, how typed values count, the maximums, squad, grey players, the person the
-//! screen was opened from and who is chosen. Attributes tab: a - value + row for each of the 34 attributes.
-//! What is changed is a draft: Ok writes it to tweaks.cfg (the match boost reads it again), Cancel drops it.
+//! `boost_screen`: match boost, attribute freeze and weakening on a screen of the game, opened from the Action menu of
+//! any profile ("Rust Tweaks screen"). Tabs Boost, Freeze and Weaken. General: the settings, the person the screen was
+//! opened from and who is chosen. Attributes (Boost and Weaken): a - value + row for each of the 34 match attributes,
+//! all of them or one group, with - and + for the whole group.
+//! What is changed is a draft: Ok writes it to tweaks.cfg (the features read it again), Cancel drops it.
 
 use super::*;
 
 const PUSH_SCREEN: usize = 0x7fe600;
 
 // widget ids
-const TAB: u16 = 0x7d40;
-const STEP: u16 = 0x7d41;
-const LESS: u16 = 0x7d42; // data: the attribute
-const VALUE: u16 = 0x7d43;
-const MORE: u16 = 0x7d44;
-const ROW: u16 = 0x7d45; // data: the General row
-const ROW_LESS: u16 = 0x7d46;
-const ROW_MORE: u16 = 0x7d47;
-const DROP_PLAYER: u16 = 0x7d48; // data: its place in the list
-const DROP_CLUB: u16 = 0x7d49;
-const OK: u16 = 0x7d4a;
-const CANCEL: u16 = 0x7d4b;
-const CLEAR: u16 = 0x7d4c;
+const TAB: u16 = 0x7d40; // data: BOOST, FREEZE, WEAKEN
+const SUB: u16 = 0x7d41; // data: 0 General, 1 Attributes
+const STEP: u16 = 0x7d42;
+const LESS: u16 = 0x7d43; // data: the attribute
+const VALUE: u16 = 0x7d44;
+const MORE: u16 = 0x7d45;
+const ROW: u16 = 0x7d46; // data: the General row
+const ROW_LESS: u16 = 0x7d47;
+const ROW_MORE: u16 = 0x7d48;
+const DROP_PLAYER: u16 = 0x7d49; // data: its place in the list
+const DROP_CLUB: u16 = 0x7d4a;
+const OK: u16 = 0x7d4b;
+const CANCEL: u16 = 0x7d4c;
+const GROUP_PICK: u16 = 0x7d4d; // data: the group
+const GROUP_LESS: u16 = 0x7d4e;
+const GROUP_MORE: u16 = 0x7d4f;
+const GROUP_RESET: u16 = 0x7d50;
+const GROUP_OFF: u16 = 0x7d51;
 const FIRST_ID: u16 = TAB;
-const LAST_ID: u16 = CLEAR;
+const LAST_ID: u16 = GROUP_OFF;
+
+const BOOST: usize = 0;
+const FREEZE: usize = 1;
+const WEAKEN: usize = 2;
+const PREFIX: [&str; 3] = ["match_boost", "attribute_freeze", "weaken"];
 
 /// (key after `match_boost_`, label, automatic target: MAX = the boost value, 0 = left alone), in the order shown.
 const ATTRIBUTES: [(&str, &str, f32); 34] = [
@@ -40,20 +51,97 @@ const ATTRIBUTES: [(&str, &str, f32); 34] = [
     ("work_rate", "Work Rate", 20.0),
 ];
 
-/// (key, value when tweaks.cfg has none)
-const SETTINGS: [(&str, &str); 8] = [
-    ("match_boost", "off"), ("match_boost_value", "45"), ("match_boost_mode", "raise"), ("match_boost_limits", "on"),
-    ("match_boost_squad", "all"), ("match_boost_grey", "on"), ("match_boost_players", ""), ("match_boost_clubs", ""),
+const GROUPS: [(&str, &[&str]); 7] = [
+    ("All", &[]),
+    ("Physical", &["acceleration", "agility", "balance", "jumping", "pace", "stamina", "strength"]),
+    ("Mental", &["aggression", "anticipation", "bravery", "creativity", "decisions", "flair", "off_the_ball", "positioning", "teamwork", "work_rate"]),
+    ("Keeper", &["handling", "one_on_ones", "reflexes"]),
+    ("Defence", &["heading", "marking", "tackling"]),
+    ("Attack", &["crossing", "dribbling", "finishing", "long_shots", "passing", "set_pieces", "technique"]),
+    ("Other", &["corners", "penalties", "throw_ins", "versatility"]),
 ];
+
+/// A line of a General tab.
+enum Row {
+    /// (label, key, (value, shown) pairs): a click goes to the next one
+    Choice(&'static str, &'static str, &'static [(&'static str, &'static str)]),
+    /// (label, key, step, min, max): - and +
+    Number(&'static str, &'static str, i32, i32, i32),
+    /// the person the screen was opened from, in or out of the tab's people
+    Person,
+    /// his club, in or out of the tab's clubs
+    Club,
+}
+
+const SQUADS: &[(&str, &str)] = &[("all", "Both"), ("first", "First team"), ("reserves", "Reserves")];
+const NO_YES: &[(&str, &str)] = &[("off", "No"), ("on", "Yes")];
+
+fn rows(tab: usize) -> &'static [Row] {
+    match tab {
+        BOOST => &[
+            Row::Choice("Boost your own team", "match_boost", &[("off", "No"), ("human", "Yes")]),
+            Row::Number("Automatic value", "match_boost_value", 1, 1, 120),
+            Row::Choice("Typed values", "match_boost_mode", &[("raise", "Only raise"), ("set", "Set exactly")]),
+            Row::Choice("Attribute maximums", "match_boost_limits", &[("on", "Applied"), ("off", "Off (up to 120)")]),
+            Row::Choice("Squad", "match_boost_squad", SQUADS),
+            Row::Choice("Grey players", "match_boost_grey", &[("on", "Included"), ("off", "Left out")]),
+            Row::Person,
+            Row::Club,
+        ],
+        FREEZE => &[
+            Row::Choice("Freeze whole groups", "attribute_freeze", &[("off", "No"), ("human", "Human clubs"), ("all", "Everyone")]),
+            Row::Choice("Squad", "attribute_freeze_squad", SQUADS),
+            Row::Choice("Keep values above 20", "keep_attributes_over_20", NO_YES),
+            Row::Number("Physio heal cap (0 = original)", "physio_heal_cap", 1, 0, 35),
+            Row::Person,
+            Row::Club,
+        ],
+        _ => &[
+            Row::Choice("Weaken whoever plays you", "weaken_opponents", NO_YES),
+            Row::Number("Condition % (0 = leave)", "weaken_condition", 5, 0, 100),
+            Row::Number("Morale 1-20 (0 = leave)", "weaken_morale", 1, 0, 20),
+            Row::Number("All attributes %", "weaken_attributes", 5, 10, 100),
+            Row::Choice("Squad", "weaken_squad", SQUADS),
+            Row::Choice("Grey players", "weaken_grey", &[("on", "Included"), ("off", "Left out")]),
+            Row::Person,
+            Row::Club,
+        ],
+    }
+}
+
+/// The value a key has when tweaks.cfg does not say.
+fn default_of(key: &str) -> &'static str {
+    match key {
+        "match_boost" | "attribute_freeze" | "keep_attributes_over_20" | "weaken_opponents" => "off",
+        "match_boost_value" => "45",
+        "match_boost_mode" => "raise",
+        "match_boost_limits" | "match_boost_grey" | "weaken_grey" => "on",
+        "match_boost_squad" | "attribute_freeze_squad" | "weaken_squad" => "all",
+        "weaken_condition" => "65",
+        "weaken_morale" => "1",
+        "weaken_attributes" => "100",
+        k if k.ends_with("_players") || k.ends_with("_clubs") => "",
+        _ => "0",
+    }
+}
+
+struct Person {
+    id: usize,
+    name: String,
+    player: bool,
+    club: String, // "" if none, or a human manager's (which cannot be weakened)
+    own_club: String,
+}
 
 static mut WATCH: escolha::Watch = escolha::Watch::new();
 static mut ON: bool = false;
 /// (key, what tweaks.cfg had, the draft)
 static mut DRAFT: Vec<(String, String, String)> = Vec::new();
+static mut SHOWN_TAB: usize = BOOST;
 static mut ATTRIBUTE_TAB: bool = false;
+static mut GROUP: usize = 0;
 static mut STEP_BY: i32 = 1;
-/// the person whose profile the screen was opened from: (id, name)
-static mut PERSON: (usize, String) = (0, String::new());
+static mut PERSON: Option<Person> = None;
 
 pub(crate) unsafe fn on() -> bool {
     if let Some(pairs) = (*core::ptr::addr_of_mut!(WATCH)).changed() {
@@ -67,10 +155,16 @@ unsafe fn draft() -> &'static mut Vec<(String, String, String)> {
 }
 
 unsafe fn get(key: &str) -> String {
-    draft().iter().find(|d| d.0 == key).map_or(String::new(), |d| d.2.clone())
+    if let Some(d) = draft().iter().find(|d| d.0 == key) {
+        return d.2.clone();
+    }
+    let value = botoes::value(key).unwrap_or_else(|| default_of(key).to_string());
+    draft().push((key.to_string(), value.clone(), value.clone()));
+    value
 }
 
 unsafe fn put(key: &str, value: String) {
+    get(key); // makes sure it is in the draft
     if let Some(d) = draft().iter_mut().find(|d| d.0 == key) {
         d.2 = value;
     }
@@ -78,19 +172,21 @@ unsafe fn put(key: &str, value: String) {
 
 /// Opens the screen on top of the profile.
 pub(crate) unsafe fn open(person: usize) {
-    *core::ptr::addr_of_mut!(PERSON) = if person >= 0x10000 && d(person + 0x61) != 0 {
-        (d(person) as usize, botoes::name(person))
-    } else {
-        (0, String::new())
-    };
-    let list = draft();
-    list.clear();
-    let attributes = ATTRIBUTES.iter().map(|a| (format!("match_boost_{}", a.0), "0"));
-    for (key, default) in SETTINGS.iter().map(|&(k, v)| (k.to_string(), v)).chain(attributes) {
-        let value = botoes::value(&key).unwrap_or_else(|| default.to_string());
-        list.push((key, value.clone(), value));
-    }
-    ATTRIBUTE_TAB = false;
+    *core::ptr::addr_of_mut!(PERSON) = (person >= 0x10000).then(|| {
+        let club = d(person + 0x39);
+        Person {
+            id: d(person) as usize,
+            name: botoes::name(person),
+            player: d(person + 0x61) != 0,
+            club: match botoes::other_club(person) {
+                0 => String::new(),
+                c => escolha::club_name(c),
+            },
+            own_club: if club < 0x10000 { String::new() } else { escolha::club_name(club) },
+        }
+    });
+    draft().clear();
+    (SHOWN_TAB, ATTRIBUTE_TAB, GROUP) = (BOOST, false, 0);
     let push: unsafe extern "thiscall" fn(usize, usize, usize, usize, usize, usize) = core::mem::transmute(PUSH_SCREEN);
     push(0xb74450, build as *const () as usize, input as *const () as usize, 1, 0, 0);
 }
@@ -136,10 +232,27 @@ fn number(v: f32) -> String {
     if v.fract() == 0.0 { format!("{v:.0}") } else { format!("{v:.1}") }
 }
 
+fn entries(list: &str) -> Vec<String> {
+    list.split(',').map(|e| e.trim().to_string()).filter(|e| !e.is_empty()).collect()
+}
+
+/// The attributes of the shown group, by their place in the table.
+unsafe fn members() -> Vec<usize> {
+    let names = GROUPS[GROUP].1;
+    (0..ATTRIBUTES.len()).filter(|&i| names.is_empty() || names.contains(&ATTRIBUTES[i].0)).collect()
+}
+
+unsafe fn attribute_key(i: usize) -> String {
+    format!("{}_{}", PREFIX[SHOWN_TAB], ATTRIBUTES[i].0)
+}
+
 /// What an attribute's setting means: (text, is it a typed value).
 unsafe fn shown(i: usize) -> (String, bool) {
-    let (key, _, automatic) = ATTRIBUTES[i];
-    let typed: f32 = get(&format!("match_boost_{key}")).parse().unwrap_or(0.0);
+    let typed: f32 = get(&attribute_key(i)).parse().unwrap_or(0.0);
+    if SHOWN_TAB == WEAKEN {
+        return if typed >= 1.0 { (format!("Max {}", number(typed)), true) } else { ("No limit".to_string(), false) };
+    }
+    let automatic = ATTRIBUTES[i].2;
     if typed > 0.0 {
         (number(typed), true)
     } else if typed < 0.0 || automatic == 0.0 {
@@ -150,51 +263,59 @@ unsafe fn shown(i: usize) -> (String, bool) {
     }
 }
 
-fn entries(list: &str) -> Vec<String> {
-    list.split(',').map(|e| e.trim().to_string()).filter(|e| !e.is_empty()).collect()
-}
-
-unsafe fn chosen_person() -> bool {
-    let tag = format!("[{}]", (*core::ptr::addr_of!(PERSON)).0);
-    entries(&get("match_boost_players")).iter().any(|e| e.ends_with(&tag))
+/// The list (players or clubs) of the shown tab.
+unsafe fn list_key(clubs: bool) -> String {
+    format!("{}_{}", PREFIX[SHOWN_TAB], if clubs { "clubs" } else { "players" })
 }
 
 unsafe fn general() {
     let (light, yellow) = (colour(0xae3154), colour(0xaebdec));
-    let a = Area::new([120, 182, 770, 382], &[42, 9, 24, 9, 16], 8);
-    let value = |key: &str, pairs: &[(&str, &'static str)]| {
-        let v = get(key);
-        pairs.iter().find(|p| p.0 == v).map_or(pairs[0].1, |p| p.1)
-    };
-    let row = |r: usize, label: &str, text: &str| {
-        a.text(0, r, light, label);
-        a.button(2, r, false, yellow, text, ROW, r);
-    };
-    row(0, "Boost your own team", value("match_boost", &[("off", "No"), ("human", "Yes")]));
-    row(1, "Automatic value", &get("match_boost_value"));
-    a.button(1, 1, true, light, "-", ROW_LESS, 1);
-    a.button(3, 1, true, light, "+", ROW_MORE, 1);
-    row(2, "Typed values", value("match_boost_mode", &[("raise", "Only raise"), ("set", "Set exactly")]));
-    row(3, "Attribute maximums", value("match_boost_limits", &[("on", "Applied"), ("off", "Off (up to 120)")]));
-    row(4, "Squad", value("match_boost_squad", &[("all", "Both"), ("first", "First team"), ("reserves", "Reserves")]));
-    row(5, "Grey players", value("match_boost_grey", &[("on", "Included"), ("off", "Left out")]));
-    let person = &*core::ptr::addr_of!(PERSON);
-    if person.0 != 0 {
-        row(6, &person.1, if chosen_person() { "Boosted" } else { "Not boosted" });
+    let a = Area::new([120, 182, 770, 407], &[42, 9, 24, 9, 16], 9);
+    let person = (*core::ptr::addr_of!(PERSON)).as_ref();
+    for (r, row) in rows(SHOWN_TAB).iter().enumerate() {
+        let line = |label: &str, text: &str| {
+            a.text(0, r, light, label);
+            a.button(2, r, false, yellow, text, ROW, r);
+        };
+        match row {
+            Row::Choice(label, key, pairs) => {
+                let v = get(key);
+                line(label, pairs.iter().find(|p| p.0 == v).map_or(pairs[0].1, |p| p.1));
+            }
+            Row::Number(label, key, ..) => {
+                line(label, &get(key));
+                a.button(1, r, true, light, "-", ROW_LESS, r);
+                a.button(3, r, true, light, "+", ROW_MORE, r);
+            }
+            Row::Person => {
+                // boost and weaken act on players; freeze on anyone
+                if let Some(p) = person.filter(|p| p.player || SHOWN_TAB == FREEZE) {
+                    let tag = format!("[{}]", p.id);
+                    let listed = entries(&get(&list_key(false))).iter().any(|e| e.ends_with(&tag));
+                    line(&p.name, if listed { "Chosen" } else { "Not chosen" });
+                }
+            }
+            Row::Club => {
+                let club = person.map_or("", |p| if SHOWN_TAB == WEAKEN { &p.club } else { &p.own_club });
+                if !club.is_empty() {
+                    let listed = entries(&get(&list_key(true))).iter().any(|e| e.to_lowercase() == club);
+                    line(club, if listed { "Chosen" } else { "Not chosen" });
+                }
+            }
+        }
     }
-    a.text(0, 7, yellow, "Chosen (click to remove)");
-    // the chosen players and clubs, two to a line
-    let players = entries(&get("match_boost_players"));
-    let clubs = entries(&get("match_boost_clubs"));
+    a.text(0, 8, yellow, "Chosen (click to remove)");
+    let players = entries(&get(&list_key(false)));
+    let clubs = entries(&get(&list_key(true)));
     let all: Vec<(u16, usize, &String)> = players.iter().enumerate().map(|(i, e)| (DROP_PLAYER, i, e))
         .chain(clubs.iter().enumerate().map(|(i, e)| (DROP_CLUB, i, e))).collect();
-    let list = Area::new([120, 388, 770, 532], &[50, 50], 6);
+    let list = Area::new([120, 412, 770, 532], &[50, 50], 5);
     if all.is_empty() {
-        list.text(0, 0, light, "Nobody else chosen");
+        list.text(0, 0, light, "Nobody chosen");
     }
-    for (n, &(id, i, entry)) in all.iter().take(12).enumerate() {
-        if n == 11 && all.len() > 12 {
-            list.text(1, 5, light, &format!("and {} more", all.len() - 11));
+    for (n, &(id, i, entry)) in all.iter().take(10).enumerate() {
+        if n == 9 && all.len() > 10 {
+            list.text(1, 4, light, &format!("and {} more", all.len() - 9));
         } else {
             list.button(n % 2, n / 2, false, light, entry, id, i);
         }
@@ -203,11 +324,15 @@ unsafe fn general() {
 
 unsafe fn attributes() {
     let (light, yellow) = (colour(0xae3154), colour(0xaebdec));
-    let a = Area::new([116, 182, 774, 532], &[22, 7, 12, 7, 4, 22, 7, 12, 7], 17);
-    for (i, &(_, label, _)) in ATTRIBUTES.iter().enumerate() {
-        let (column, row) = (if i < 17 { 0 } else { 5 }, i % 17);
+    let groups = Area::new([116, 180, 774, 202], &[1, 1, 1, 1, 1, 1, 1], 1);
+    for (i, (name, _)) in GROUPS.iter().enumerate() {
+        groups.button(i, 0, true, if i == GROUP { yellow } else { light }, name, GROUP_PICK, i);
+    }
+    let a = Area::new([116, 206, 774, 536], &[22, 7, 12, 7, 4, 22, 7, 12, 7], 17);
+    for (n, i) in members().into_iter().enumerate() {
+        let (column, row) = (if n < 17 { 0 } else { 5 }, n % 17);
         let (text, typed) = shown(i);
-        a.text(column, row, light, label);
+        a.text(column, row, light, ATTRIBUTES[i].1);
         a.button(column + 1, row, true, light, "-", LESS, i);
         a.button(column + 2, row, false, if typed { yellow } else { light }, &text, VALUE, i);
         a.button(column + 3, row, true, light, "+", MORE, i);
@@ -223,40 +348,55 @@ unsafe extern "C" fn build() {
     picture();
     menu_bar(4, 0);
     title(0xb74450, heading(0), heading(1), b"Rust Tweaks\0".as_ptr());
-    subtitle(0xb74450, b"Match Boost\0".as_ptr(), 0);
-    let light = colour(0xae3184);
-    let tabs = Area::new([120, 150, 770, 174], &[20, 20, 25, 20, 15], 1);
-    tabs.button(0, 0, true, if ATTRIBUTE_TAB { light } else { colour(0xaebdec) }, "General", TAB, 0);
-    tabs.button(1, 0, true, if ATTRIBUTE_TAB { colour(0xaebdec) } else { light }, "Attributes", TAB, 1);
-    if ATTRIBUTE_TAB {
-        tabs.button(3, 0, true, light, &format!("Step: {}", { STEP_BY }), STEP, 0);
-        tabs.button(4, 0, true, light, "All auto", CLEAR, 0);
+    let name: &[u8] = [&b"Match Boost\0"[..], b"Attribute Freeze\0", b"Weaken\0"][SHOWN_TAB];
+    subtitle(0xb74450, name.as_ptr(), 0);
+    let (light, yellow) = (colour(0xae3184), colour(0xaebdec));
+    let tabs = Area::new([120, 150, 770, 174], &[14, 14, 14, 6, 17, 17, 18], 1);
+    for (i, t) in ["Boost", "Freeze", "Weaken"].iter().enumerate() {
+        tabs.button(i, 0, true, if i == SHOWN_TAB { yellow } else { light }, t, TAB, i);
+    }
+    if SHOWN_TAB != FREEZE {
+        tabs.button(4, 0, true, if ATTRIBUTE_TAB { light } else { yellow }, "General", SUB, 0);
+        tabs.button(5, 0, true, if ATTRIBUTE_TAB { yellow } else { light }, "Attributes", SUB, 1);
+        if ATTRIBUTE_TAB {
+            tabs.button(6, 0, true, light, &format!("Step: {}", { STEP_BY }), STEP, 0);
+        }
     }
     // the dark panel behind the rows
     let panel: unsafe extern "thiscall" fn(usize, usize, usize, usize, usize, usize, usize, usize, usize, usize, usize, usize) -> usize =
         core::mem::transmute(0x55fba0usize);
     let display = d(0xb74c4c + 0x300 * w(0xb77c7a) as usize) as usize;
     panel(display, 110, 178, 780, 540, 1, 0, 1, 0, 2, 0, usize::MAX);
-    if ATTRIBUTE_TAB {
+    let grid = ATTRIBUTE_TAB && SHOWN_TAB != FREEZE;
+    if grid {
         attributes();
     } else {
         general();
     }
-    let foot = Area::new([100, 555, 790, 590], &[75, 25], 1);
-    foot.button(0, 0, true, light, "Cancel", CANCEL, 0);
-    foot.button(1, 0, true, light, "Ok", OK, 0);
+    let foot = Area::new([100, 555, 790, 590], &[14, 14, 16, 16, 22, 18], 1);
+    if grid {
+        foot.button(0, 0, true, light, "Group -", GROUP_LESS, 0);
+        foot.button(1, 0, true, light, "Group +", GROUP_MORE, 0);
+        foot.button(2, 0, true, light, if SHOWN_TAB == WEAKEN { "No limits" } else { "Group auto" }, GROUP_RESET, 0);
+        if SHOWN_TAB == BOOST {
+            foot.button(3, 0, true, light, "Group off", GROUP_OFF, 0);
+        }
+    }
+    foot.button(4, 0, true, light, "Cancel", CANCEL, 0);
+    foot.button(5, 0, true, light, "Ok", OK, 0);
 }
 
 // ---------- clicks ----------
 
-/// - or + on an attribute: from "Auto" or "Off" it starts at the automatic value; going below 1 gives "Auto".
+/// - or + on an attribute. Boost: from "Auto" or "Off" it starts at the automatic value, below 1 is "Auto".
+/// Weaken: from "No limit" it starts at 10, below 1 is "No limit" again.
 unsafe fn step_attribute(i: usize, direction: i32) {
-    let Some(&(key, _, automatic)) = ATTRIBUTES.get(i) else { return };
-    let key = format!("match_boost_{key}");
+    let Some(&(_, _, automatic)) = ATTRIBUTES.get(i) else { return };
+    let key = attribute_key(i);
     let typed: f32 = get(&key).parse().unwrap_or(0.0);
-    let from = if typed > 0.0 {
+    let from = if typed >= 1.0 {
         typed
-    } else if automatic == 0.0 {
+    } else if SHOWN_TAB == WEAKEN || automatic == 0.0 {
         10.0
     } else {
         get("match_boost_value").parse::<f32>().unwrap_or(45.0).min(automatic).round()
@@ -265,30 +405,39 @@ unsafe fn step_attribute(i: usize, direction: i32) {
     put(&key, if to < 1.0 { "0".to_string() } else { number(to) });
 }
 
-unsafe fn flip(key: &str, choices: &[&str]) {
-    let v = get(key);
-    let i = choices.iter().position(|c| *c == v).map_or(1, |i| (i + 1) % choices.len());
-    put(key, choices[i].to_string());
+/// Adds the entry to the list, or takes out the ones `same` recognises.
+unsafe fn flip_listed(key: &str, entry: String, same: &dyn Fn(&str) -> bool) {
+    let mut list = entries(&get(key));
+    if list.iter().any(|e| same(e)) {
+        list.retain(|e| !same(e));
+    } else {
+        list.push(entry);
+    }
+    put(key, list.join(", "));
 }
 
-unsafe fn general_row(row: usize) {
-    match row {
-        0 => flip("match_boost", &["off", "human"]),
-        2 => flip("match_boost_mode", &["raise", "set"]),
-        3 => flip("match_boost_limits", &["on", "off"]),
-        4 => flip("match_boost_squad", &["all", "first", "reserves"]),
-        5 => flip("match_boost_grey", &["on", "off"]),
-        6 => {
-            let person = &*core::ptr::addr_of!(PERSON);
-            if person.0 != 0 {
-                let tag = format!("[{}]", person.0);
-                let mut list = entries(&get("match_boost_players"));
-                if chosen_person() {
-                    list.retain(|e| !e.ends_with(&tag));
-                } else {
-                    list.push(format!("{} {tag}", person.1).trim().to_string());
-                }
-                put("match_boost_players", list.join(", "));
+unsafe fn general_row(r: usize, direction: i32) {
+    let person = (*core::ptr::addr_of!(PERSON)).as_ref();
+    match rows(SHOWN_TAB).get(r) {
+        Some(Row::Choice(_, key, pairs)) => {
+            let v = get(key);
+            let i = pairs.iter().position(|p| p.0 == v).map_or(1, |i| (i + 1) % pairs.len());
+            put(key, pairs[i].0.to_string());
+        }
+        Some(&Row::Number(_, key, step, min, max)) if direction != 0 => {
+            let v: i32 = get(key).parse().unwrap_or(min);
+            put(key, (v + direction * step).clamp(min, max).to_string());
+        }
+        Some(Row::Person) => {
+            if let Some(p) = person {
+                let tag = format!("[{}]", p.id);
+                flip_listed(&list_key(false), format!("{} {tag}", p.name).trim().to_string(), &|e| e.ends_with(&tag));
+            }
+        }
+        Some(Row::Club) => {
+            let club = person.map_or(String::new(), |p| if SHOWN_TAB == WEAKEN { p.club.clone() } else { p.own_club.clone() });
+            if !club.is_empty() {
+                flip_listed(&list_key(true), club.clone(), &|e| e.to_lowercase() == club);
             }
         }
         _ => {}
@@ -325,31 +474,35 @@ unsafe extern "C" fn input(index: i32) -> i32 {
         if (FIRST_ID..=LAST_ID).contains(&id) {
             let data = d(widget + 0x40) as usize;
             match id {
-                TAB => ATTRIBUTE_TAB = data == 1,
+                TAB => (SHOWN_TAB, ATTRIBUTE_TAB) = (data.min(WEAKEN), ATTRIBUTE_TAB && data != FREEZE),
+                SUB => ATTRIBUTE_TAB = data == 1,
                 STEP => STEP_BY = match STEP_BY { 1 => 5, 5 => 10, _ => 1 },
                 LESS => step_attribute(data, -1),
                 MORE => step_attribute(data, 1),
                 VALUE => {
-                    // a typed value goes back to automatic; automatic and "Off" swap
-                    if let Some(&(key, _, _)) = ATTRIBUTES.get(data) {
-                        let key = format!("match_boost_{key}");
+                    // a typed value goes back to automatic (or no limit); boost's automatic and "Off" swap
+                    if data < ATTRIBUTES.len() {
+                        let key = attribute_key(data);
                         let typed: f32 = get(&key).parse().unwrap_or(0.0);
-                        put(&key, if typed == 0.0 { "-1".to_string() } else { "0".to_string() });
+                        put(&key, if typed == 0.0 && SHOWN_TAB == BOOST { "-1".to_string() } else { "0".to_string() });
                     }
                 }
-                CLEAR => {
-                    for a in ATTRIBUTES {
-                        put(&format!("match_boost_{}", a.0), "0".to_string());
+                GROUP_PICK => GROUP = data.min(GROUPS.len() - 1),
+                GROUP_LESS | GROUP_MORE => {
+                    for a in members() {
+                        step_attribute(a, if id == GROUP_LESS { -1 } else { 1 });
                     }
                 }
-                ROW => general_row(data),
-                ROW_LESS | ROW_MORE => {
-                    let v: i32 = get("match_boost_value").parse().unwrap_or(45);
-                    let by = if id == ROW_LESS { -1 } else { 1 };
-                    put("match_boost_value", (v + by).clamp(1, 120).to_string());
+                GROUP_RESET | GROUP_OFF => {
+                    for a in members() {
+                        put(&attribute_key(a), if id == GROUP_OFF { "-1" } else { "0" }.to_string());
+                    }
                 }
-                DROP_PLAYER => remove("match_boost_players", data),
-                DROP_CLUB => remove("match_boost_clubs", data),
+                ROW => general_row(data, 0),
+                ROW_LESS => general_row(data, -1),
+                ROW_MORE => general_row(data, 1),
+                DROP_PLAYER => remove(&list_key(false), data),
+                DROP_CLUB => remove(&list_key(true), data),
                 OK => {
                     save();
                     return -9; // close

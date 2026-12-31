@@ -930,7 +930,8 @@ Por atributo (0 = automático, -1 = não mexer, senão o valor):
 - `assistant_button`: on: o botão Clear Squad da tela do elenco vira Assistant: melhor time, time mais em forma, time sub-21 e limpar.
 - `status_tags_fix`: on: a situação do jogador (Unh, Wnt, Bid, Abs) deixa de aparecer como um quadrado vazio na visão de posições. Vale ao abrir o jogo.
 - `grey_signing_level`: squad: o efetivado fica no nível do elenco em qualquer idade. young: menor se jovem, 55% do nível aos 16 anos, cinco pontos a mais por ano, inteiro a partir dos 25; o salário cai na mesma proporção, duas vezes.
-- `boost_screen`: on: o menu Ação de qualquer perfil ganha Match boost screen, uma tela do jogo com o reforço na partida: ligar, valor, cada atributo e quem está escolhido. Ok grava no tweaks.cfg; Cancel descarta.
+- `boost_screen`: on: o menu Ação de qualquer perfil ganha Rust Tweaks screen, uma tela do jogo com o reforço na partida, o congelamento de atributos e o enfraquecimento, atributo por atributo ou em grupos. Ok grava no tweaks.cfg; Cancel descarta.
+- `weaken_<atributo>` (ex.: weaken_pace = 8): o atributo dos enfraquecidos na partida fica no máximo nesse valor; 0 ou sem a linha, sem limite.
 - `staff_contract_view`: on: a busca de comissão ganha no menu View a visão Contract (clube, salário, fim do contrato, rescisão). Clicar no título da coluna ordena por ela; a última coluna é a reputação.
 - `match_boost_limits`: off: os valores digitados por atributo não são cortados no máximo da tabela (vão até 120). Acima do máximo o motor pode se comportar mal; decisões acima de 18 dão escolhas mais erráticas.
 - `match_boost_players`: Jogadores que recebem o reforço. Nomes separados por vírgula. Para nomes repetidos: john smith@arsenal (clube), john smith:23 (idade) ou [1234] (número da pessoa, que o tweaks.log mostra).

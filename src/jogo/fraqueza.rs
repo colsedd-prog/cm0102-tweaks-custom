@@ -19,6 +19,8 @@ static mut OPPONENTS: bool = false;
 static mut CONDITION: u32 = 65; // percent, 0 = leave it
 static mut MORALE: u32 = 1; // 1 to 20, 0 = leave it
 static mut ATTRIBUTES: u32 = 100; // percent of each in-match attribute
+/// `weaken_<attribute>` = n: that in-match attribute is at most n (a negative match boost for the weakened only).
+static mut CAPS: Vec<(String, f32)> = Vec::new();
 static mut REPORTED: Vec<(usize, u32)> = Vec::new(); // (club, game day) already logged
 
 unsafe fn read() {
@@ -27,13 +29,25 @@ unsafe fn read() {
     let was_on = group.any() || OPPONENTS;
     *group = escolha::Group::new();
     (OPPONENTS, CONDITION, MORALE, ATTRIBUTES) = (false, 65, 1, 100);
+    let caps = &mut *core::ptr::addr_of_mut!(CAPS);
+    caps.clear();
     for (k, v) in &pairs {
         match k.as_str() {
             "weaken_opponents" => OPPONENTS = v == "on",
             "weaken_condition" => CONDITION = v.parse::<u32>().map_or(CONDITION, |n| n.min(100)),
             "weaken_morale" => MORALE = v.parse::<u32>().map_or(MORALE, |n| n.min(20)),
             "weaken_attributes" => ATTRIBUTES = v.parse::<u32>().map_or(ATTRIBUTES, |n| n.clamp(10, 100)),
-            key if key.starts_with("weaken_") => group.key(key, v),
+            key if key.starts_with("weaken_") => {
+                let name = &key["weaken_".len()..];
+                if partida_boost::is_attribute(name) {
+                    if let Some(cap) = v.parse::<f32>().ok().filter(|n| *n >= 1.0) {
+                        caps.retain(|c| c.0 != name);
+                        caps.push((name.to_string(), cap));
+                    }
+                } else {
+                    group.key(key, v);
+                }
+            }
             _ => {}
         }
     }
@@ -80,18 +94,23 @@ unsafe fn chosen(player: usize) -> bool {
     human(other) && group.passes(person)
 }
 
-/// The attribute percentage, on the float attributes at `offsets` of a match player.
-pub(crate) unsafe fn attributes(player: usize, offsets: impl Iterator<Item = usize>) {
+/// The attribute percentage and the per-attribute limits, on the float attributes (name, offset) of a match player.
+pub(crate) unsafe fn attributes(player: usize, list: impl Iterator<Item = (&'static str, usize)>) {
     read();
-    if ATTRIBUTES >= 100 || !chosen(player) {
+    let caps = &*core::ptr::addr_of!(CAPS);
+    if (ATTRIBUTES >= 100 && caps.is_empty()) || !chosen(player) {
         return;
     }
-    let share = ATTRIBUTES as f32 / 100.0;
-    for offset in offsets {
+    let share = ATTRIBUTES.min(100) as f32 / 100.0;
+    for (name, offset) in list {
         let at = (player + offset) as *mut f32;
         let value = core::ptr::read_unaligned(at);
+        let mut new = value * share;
+        if let Some(c) = caps.iter().find(|c| c.0 == name) {
+            new = new.min(c.1);
+        }
         // never below 1 (or what it already was): the engine draws random numbers from these
-        core::ptr::write_unaligned(at, (value * share).max(value.min(1.0)));
+        core::ptr::write_unaligned(at, new.max(value.min(1.0)));
     }
 }
 

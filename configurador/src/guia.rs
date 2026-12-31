@@ -141,8 +141,8 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "squad: the player made permanent is at the squad's level whatever his age. young: less when young, 55% of it at 16, five points more a year, all of it from 25; the wage is cut in the same proportion twice over.",
         ),
         "boost_screen" => (
-            "on: o menu Ação de qualquer perfil ganha Match boost screen, uma tela do jogo com o reforço na partida: ligar, valor, cada atributo e quem está escolhido. Ok grava no tweaks.cfg; Cancel descarta.",
-            "on: the Action menu of any profile gets Match boost screen, a screen of the game with the match boost: on/off, value, each attribute and who is chosen. Ok writes to tweaks.cfg; Cancel drops the changes.",
+            "on: o menu Ação de qualquer perfil ganha Rust Tweaks screen, uma tela do jogo com o reforço na partida, o congelamento de atributos e o enfraquecimento, atributo por atributo ou em grupos. Ok grava no tweaks.cfg; Cancel descarta.",
+            "on: the Action menu of any profile gets Rust Tweaks screen, a screen of the game with match boost, attribute freeze and weakening, attribute by attribute or in groups. Ok writes to tweaks.cfg; Cancel drops the changes.",
         ),
         "status_tags_fix" => (
             "on: a situação do jogador (Unh, Wnt, Bid, Abs) deixa de aparecer como um quadrado vazio na visão de posições. Vale ao abrir o jogo.",

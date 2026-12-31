@@ -161,7 +161,7 @@ pub(crate) fn set(key: &str, value: &str) -> std::io::Result<()> {
 }
 
 /// The person's club, if it is one that can be weakened: not a human manager's.
-unsafe fn other_club(person: usize) -> usize {
+pub(crate) unsafe fn other_club(person: usize) -> usize {
     let club = d(person + 0x39);
     if club < 0x10000 {
         return 0;
@@ -240,7 +240,7 @@ unsafe extern "C" fn menu(regs: usize) {
     };
     let pt = portuguese();
     if screen {
-        add(if pt { "Tela do reforco" } else { "Match boost screen" }, SCREEN);
+        add(if pt { "Tela dos ajustes" } else { "Rust Tweaks screen" }, SCREEN);
     }
     if boost {
         add(match (listed("match_boost_players", &by_id(id)), pt) {

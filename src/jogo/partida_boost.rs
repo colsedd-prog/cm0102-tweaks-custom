@@ -60,6 +60,11 @@ const ATTRIBUTE_TABLE: [(&str, usize, f32, f32); 34] = [
     ("match_boost_flair", 0x9d, 0.0, 25.0),
 ];
 
+/// Is `name` (the part after `match_boost_`) one of the attributes?
+pub(crate) fn is_attribute(name: &str) -> bool {
+    ATTRIBUTE_TABLE.iter().any(|a| &a.0["match_boost_".len()..] == name)
+}
+
 /// The per-attribute keys: 0 = automatic, -1 = leave it alone, else the value.
 static mut OWN: [f32; 34] = [0.0; 34];
 
@@ -67,7 +72,7 @@ unsafe extern "thiscall" fn attributes(player: usize) {
     let original: unsafe extern "thiscall" fn(usize) = core::mem::transmute(ATTRIBUTES);
     original(player);
     boost(player);
-    fraqueza::attributes(player, ATTRIBUTE_TABLE.iter().map(|a| a.1)); // after the boost: weakening wins
+    fraqueza::attributes(player, ATTRIBUTE_TABLE.iter().map(|a| (&a.0["match_boost_".len()..], a.1))); // after the boost: weakening wins
 }
 
 unsafe fn boost(player: usize) {
