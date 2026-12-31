@@ -104,7 +104,7 @@ unsafe fn colour(at: usize) -> usize {
 struct Area(usize);
 
 impl Area {
-    unsafe fn new(rect: [usize; 4], columns: &[u8], rows: usize, style: usize) -> Area {
+    unsafe fn new(rect: [usize; 4], columns: &[u8], rows: usize) -> Area {
         #[allow(clippy::type_complexity)]
         let f: unsafe extern "thiscall" fn(usize, usize, usize, usize, usize, usize, *const u8, usize, usize, usize, usize, usize) -> usize =
             core::mem::transmute(0x55fba0usize);
@@ -161,7 +161,7 @@ unsafe fn chosen_person() -> bool {
 
 unsafe fn general() {
     let (light, yellow) = (colour(0xae3154), colour(0xaebdec));
-    let a = Area::new([120, 182, 770, 382], &[42, 9, 24, 9, 16], 8, 0);
+    let a = Area::new([120, 182, 770, 382], &[42, 9, 24, 9, 16], 8);
     let value = |key: &str, pairs: &[(&str, &'static str)]| {
         let v = get(key);
         pairs.iter().find(|p| p.0 == v).map_or(pairs[0].1, |p| p.1)
@@ -188,7 +188,7 @@ unsafe fn general() {
     let clubs = entries(&get("match_boost_clubs"));
     let all: Vec<(u16, usize, &String)> = players.iter().enumerate().map(|(i, e)| (DROP_PLAYER, i, e))
         .chain(clubs.iter().enumerate().map(|(i, e)| (DROP_CLUB, i, e))).collect();
-    let list = Area::new([120, 388, 770, 532], &[50, 50], 6, 0);
+    let list = Area::new([120, 388, 770, 532], &[50, 50], 6);
     if all.is_empty() {
         list.text(0, 0, light, "Nobody else chosen");
     }
@@ -203,7 +203,7 @@ unsafe fn general() {
 
 unsafe fn attributes() {
     let (light, yellow) = (colour(0xae3154), colour(0xaebdec));
-    let a = Area::new([116, 182, 774, 532], &[22, 7, 12, 7, 4, 22, 7, 12, 7], 17, 0);
+    let a = Area::new([116, 182, 774, 532], &[22, 7, 12, 7, 4, 22, 7, 12, 7], 17);
     for (i, &(_, label, _)) in ATTRIBUTES.iter().enumerate() {
         let (column, row) = (if i < 17 { 0 } else { 5 }, i % 17);
         let (text, typed) = shown(i);
@@ -225,7 +225,7 @@ unsafe extern "C" fn build() {
     title(0xb74450, heading(0), heading(1), b"Rust Tweaks\0".as_ptr());
     subtitle(0xb74450, b"Match Boost\0".as_ptr(), 0);
     let light = colour(0xae3184);
-    let tabs = Area::new([120, 150, 770, 174], &[20, 20, 25, 20, 15], 1, 0);
+    let tabs = Area::new([120, 150, 770, 174], &[20, 20, 25, 20, 15], 1);
     tabs.button(0, 0, true, if ATTRIBUTE_TAB { light } else { colour(0xaebdec) }, "General", TAB, 0);
     tabs.button(1, 0, true, if ATTRIBUTE_TAB { colour(0xaebdec) } else { light }, "Attributes", TAB, 1);
     if ATTRIBUTE_TAB {
@@ -242,7 +242,7 @@ unsafe extern "C" fn build() {
     } else {
         general();
     }
-    let foot = Area::new([100, 555, 790, 590], &[75, 25], 1, 0);
+    let foot = Area::new([100, 555, 790, 590], &[75, 25], 1);
     foot.button(0, 0, true, light, "Cancel", CANCEL, 0);
     foot.button(1, 0, true, light, "Ok", OK, 0);
 }
