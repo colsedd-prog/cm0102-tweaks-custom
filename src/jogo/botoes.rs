@@ -15,6 +15,7 @@ const CLICK_BYTES: [u8; 7] = [0x6a, 0xff, 0x68, 0x9b, 0x2f, 0x96, 0x00];
 const BOOST: u16 = 0x51; // menu item ids (0x50 is "Make permanent")
 const FREEZE: u16 = 0x52;
 const WEAKEN: u16 = 0x53;
+const SCREEN: u16 = 0x54;
 const STAFF_COUNT: usize = 0xae2364;
 
 static mut WATCH: escolha::Watch = escolha::Watch::new();
@@ -27,7 +28,7 @@ unsafe fn read() {
 }
 
 /// The person's name, lower case, fit for a list entry.
-unsafe fn name(person: usize) -> String {
+pub(crate) unsafe fn name(person: usize) -> String {
     let part = |at: usize| -> String {
         let p = d(person + at);
         if p < 0x10000 || p >= 0xffff_0000 {
@@ -64,6 +65,13 @@ fn parts<'a>(line: &'a str, key: &str) -> Option<(&'a str, &'a str)> {
     }
     let (value, comment) = rest.split_at(rest.find('#').unwrap_or(rest.len()));
     Some((value.trim(), comment))
+}
+
+/// The value of a key in tweaks.cfg (the last line that has it).
+pub(crate) fn value(key: &str) -> Option<String> {
+    let bytes = std::fs::read(config()).ok()?;
+    let text = String::from_utf8_lossy(&bytes);
+    text.lines().rev().find_map(|l| parts(l, key)).map(|(v, _)| v.to_string())
 }
 
 /// Is there an entry in the list that `same` recognises?
@@ -187,7 +195,8 @@ unsafe fn portuguese() -> bool {
 /// at +0x14 and +0x18.
 unsafe extern "C" fn menu(regs: usize) {
     read();
-    if !ON {
+    let screen = tela_reforco::on();
+    if !ON && !screen {
         return;
     }
     let frame = regs + 32;
@@ -197,10 +206,10 @@ unsafe extern "C" fn menu(regs: usize) {
     }
     let id = d(person);
     // boost needs a player sheet; freeze works on the database's staff (grey players are not developed daily)
-    let boost = d(person + 0x61) != 0;
-    let freeze = id < d(STAFF_COUNT);
-    let club = other_club(person);
-    if !boost && !freeze && club == 0 {
+    let boost = ON && d(person + 0x61) != 0;
+    let freeze = ON && id < d(STAFF_COUNT);
+    let club = if ON { other_club(person) } else { 0 };
+    if !boost && !freeze && club == 0 && !screen {
         return;
     }
     let mut area = d(regs + 8) & 0xffff; // the saved ebp
@@ -230,6 +239,9 @@ unsafe extern "C" fn menu(regs: usize) {
             0xde1f64, 0, code as usize, 0, area);
     };
     let pt = portuguese();
+    if screen {
+        add(if pt { "Tela do reforco" } else { "Match boost screen" }, SCREEN);
+    }
     if boost {
         add(match (listed("match_boost_players", &by_id(id)), pt) {
             (false, false) => "Add match boost",
@@ -276,6 +288,11 @@ unsafe extern "C" fn click(index: i32) -> i32 {
     let mut id = if index16 == -1 { 0 } else { w(display + 0xba966 + index16 as usize * 0x18c) as u16 };
     if index16 == -1 || id == 0 {
         id = w(0xdd6bde) as u16;
+    }
+    if id == SCREEN {
+        let parameter: unsafe extern "thiscall" fn(usize, usize) -> usize = core::mem::transmute(0x7ff010usize);
+        tela_reforco::open(parameter(0xb74450, 0));
+        return -4;
     }
     if id == BOOST || id == FREEZE || id == WEAKEN {
         let parameter: unsafe extern "thiscall" fn(usize, usize) -> usize = core::mem::transmute(0x7ff010usize);

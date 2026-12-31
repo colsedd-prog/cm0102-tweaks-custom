@@ -18,6 +18,33 @@ static mut MESES: i32 = 12;
 static mut SALARIO: i32 = 100;
 /// grey_players_names = nickname: os cinzentos (de todos os clubes) ganham um apelido da nação (`nomes::apelidar`).
 static mut APELIDO: bool = false;
+/// grey_signing_level = young: o nível pela idade (55% do elenco aos 16, +5 por ano, 100% aos 25) e o salário na mesma
+/// proporção, duas vezes; squad (o padrão): o nível do elenco em qualquer idade. Como no Competition Hub.
+static mut PELA_IDADE: bool = false;
+
+fn parte_do_nivel(idade: i32) -> i32 {
+    (55 + 5 * (idade - 16)).clamp(55, 100)
+}
+
+unsafe fn idade_de(p: usize) -> i32 {
+    let nasc = w(p + 0x18) as i32;
+    if nasc > 1900 { w(0xae2c92) as i32 - nasc } else { *((p + 0x18) as *const u8) as i32 }
+}
+
+/// Depois de assinado, o efetivado fica no lugar do cinzento na escalação do time: deixado lá, o registro velho seguia
+/// jogando. Os dois times da escalação (principal e reservas).
+unsafe fn na_escalacao(clube: usize, g: usize, p: usize) {
+    let taticas = d(0xde1d08);
+    let achar: unsafe extern "thiscall" fn(usize, usize, usize, u32) -> u8 = core::mem::transmute(0x8972c0usize);
+    let tirar: unsafe extern "thiscall" fn(usize, usize, usize, u32, u32) -> u32 = core::mem::transmute(0x896c60usize);
+    let por: unsafe extern "thiscall" fn(usize, usize, u32, usize, u32) = core::mem::transmute(0x896a90usize);
+    for reservas in 0..2 {
+        let lugar = achar(taticas, clube, g, reservas);
+        if tirar(taticas, clube, g, reservas, 1) != 0 && lugar < 20 {
+            por(taticas, clube, lugar as u32, p, reservas);
+        }
+    }
+}
 /// grey_signing_per_week: quantas efetivações por semana do jogo (0 = sem limite). Atingido, o item some do perfil.
 static mut POR_SEMANA: i32 = 0;
 /// Os dias do jogo (ano × 365 + dia) das efetivações desta sessão. ponytail: não vai no save; depois de carregar, a
@@ -58,6 +85,7 @@ fn ler() {
                 "grey_signing" => LIGADO = v == "1" || v == "on",
                 "grey_signing_months" => MESES = v.parse().unwrap_or(12).clamp(1, 60),
                 "grey_players_names" => APELIDO = v == "nickname",
+                "grey_signing_level" => PELA_IDADE = v == "young",
                 "grey_signing_wage" => SALARIO = v.parse().unwrap_or(100).clamp(10, 300),
                 "grey_signing_per_week" => POR_SEMANA = v.parse().unwrap_or(0).clamp(0, 50),
                 _ => {}
@@ -270,9 +298,11 @@ unsafe fn efetivar(g: usize) -> Option<usize> {
         // o salário: a assinatura do regen dá o padrão do jogo (250 no Friburguense, onde o elenco ganha 100); passa a ser
         // a mediana do elenco × grey_signing_wage %, com o mínimo do jogo (55)
         if let Some(m) = mediana {
-            core::ptr::write_unaligned((k + 0xc) as *mut i32, ((m as i64 * SALARIO as i64 / 100) as i32).max(55));
+            let parte = if PELA_IDADE { parte_do_nivel(idade_de(p)) as i64 } else { 100 };
+            core::ptr::write_unaligned((k + 0xc) as *mut i32, ((m as i64 * SALARIO as i64 * parte * parte / 1_000_000) as i32).max(55));
         }
     }
+    na_escalacao(clube, g, p);
     registro::linha(&format!("grey signing\t{}\tperson {} made permanent at {} (CA {}, PA {}; from {})", crate::data_do_jogo(), d(p),
         crate::nome(clube), w(ficha + 5), w(ficha + 7), if da_fila { "the regen queue" } else { "a dormant person" }));
     Some(p)
@@ -291,6 +321,7 @@ unsafe fn convocar(p: usize, g: usize, vaga: usize, selecao: usize, ficha: usize
     let sel = match *((modelo + 0x5e) as *const u8) & 0xc { 0 => 4, b => b };
     *((p + 0x5e) as *mut u8) = (*((p + 0x5e) as *const u8) & 3) | sel;
     core::ptr::write_unaligned(vaga as *mut usize, p);
+    na_escalacao(selecao, g, p);
     registro::linha(&format!("grey signing\t{}\tperson {} made permanent and called up by {} (no club; CA {}, PA {}; from {})", crate::data_do_jogo(), d(p),
         crate::nome(selecao), w(ficha + 5), w(ficha + 7), if da_fila { "the regen queue" } else { "a dormant person" }));
     Some(p)
@@ -322,9 +353,11 @@ unsafe fn mediana_dos_salarios(cm: usize, clube: usize, fora: usize) -> Option<i
 unsafe fn nivelar(p: usize, ficha: usize, clube: usize) {
     let rep = w(clube + 0x80) as i32;
     let base = crate::cinzentos::nivel(clube).unwrap_or(0).max(rep * 16 / 1000 + 20);
-    let ca = (w(ficha + 5) as i32).max(base + sorteio(11) - 5).clamp(1, 200);
-    let nasc = w(p + 0x18) as i32;
-    let idade = if nasc > 1900 { w(0xae2c92) as i32 - nasc } else { *((p + 0x18) as *const u8) as i32 };
+    let idade = idade_de(p);
+    let mut ca = (w(ficha + 5) as i32).max(base + sorteio(11) - 5).clamp(1, 200);
+    if PELA_IDADE {
+        ca = (ca * parte_do_nivel(idade) / 100).max(1);
+    }
     let folga = match idade {
         ..=18 => 30 + sorteio(21),
         19..=21 => 15 + sorteio(21),

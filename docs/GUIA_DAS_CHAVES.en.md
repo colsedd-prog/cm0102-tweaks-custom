@@ -929,6 +929,8 @@ Per attribute (0 = automatic, -1 = leave it alone, else the value):
 - `holiday_return_competition`: For holiday_return = matchday: only matches of this competition (its name as in the game). Empty: any competition of the holiday_return_match type.
 - `assistant_button`: on: the squad screen's Clear Squad button becomes Assistant: pick best team, most match-fit team, under-21 team, and clear squad.
 - `status_tags_fix`: on: a player's status (Unh, Wnt, Bid, Abs) no longer shows as an empty square in the position view. Takes effect when the game starts.
+- `grey_signing_level`: squad: the player made permanent is at the squad's level whatever his age. young: less when young, 55% of it at 16, five points more a year, all of it from 25; the wage is cut in the same proportion twice over.
+- `boost_screen`: on: the Action menu of any profile gets Match boost screen, a screen of the game with the match boost: on/off, value, each attribute and who is chosen. Ok writes to tweaks.cfg; Cancel drops the changes.
 - `staff_contract_view`: on: the staff search gets a Contract view in its View menu (club, wage, contract expiry, releases). Click a column heading to sort by it; the last column is reputation.
 - `match_boost_limits`: off: values typed per attribute are not cut at the table's maximum (they go up to 120). Above the maximum the engine can misbehave; decisions above 18 give noisier choices.
 - `match_boost_players`: Players who get the boost. Names separated by commas. For repeated names: john smith@arsenal (club), john smith:23 (age) or [1234] (the person's id, shown in tweaks.log).

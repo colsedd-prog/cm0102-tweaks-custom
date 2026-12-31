@@ -136,6 +136,14 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "on: a busca de comissão ganha no menu View a visão Contract (clube, salário, fim do contrato, rescisão). Clicar no título da coluna ordena por ela; a última coluna é a reputação.",
             "on: the staff search gets a Contract view in its View menu (club, wage, contract expiry, releases). Click a column heading to sort by it; the last column is reputation.",
         ),
+        "grey_signing_level" => (
+            "squad: o efetivado fica no nível do elenco em qualquer idade. young: menor se jovem, 55% do nível aos 16 anos, cinco pontos a mais por ano, inteiro a partir dos 25; o salário cai na mesma proporção, duas vezes.",
+            "squad: the player made permanent is at the squad's level whatever his age. young: less when young, 55% of it at 16, five points more a year, all of it from 25; the wage is cut in the same proportion twice over.",
+        ),
+        "boost_screen" => (
+            "on: o menu Ação de qualquer perfil ganha Match boost screen, uma tela do jogo com o reforço na partida: ligar, valor, cada atributo e quem está escolhido. Ok grava no tweaks.cfg; Cancel descarta.",
+            "on: the Action menu of any profile gets Match boost screen, a screen of the game with the match boost: on/off, value, each attribute and who is chosen. Ok writes to tweaks.cfg; Cancel drops the changes.",
+        ),
         "status_tags_fix" => (
             "on: a situação do jogador (Unh, Wnt, Bid, Abs) deixa de aparecer como um quadrado vazio na visão de posições. Vale ao abrir o jogo.",
             "on: a player's status (Unh, Wnt, Bid, Abs) no longer shows as an empty square in the position view. Takes effect when the game starts.",

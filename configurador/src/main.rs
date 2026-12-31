@@ -150,6 +150,8 @@ fn original_de(nome: &str) -> Option<&'static str> {
         "loan_list" => "any",
         "regen_ca_min" => "0",
         "grey_signing_per_week" => "0",
+        "grey_signing_level" => "squad",
+        "boost_screen" => "off",
         "free_development" => "original",
         "professional_status" => "original",
         "professional_league_reputation" => "9",
@@ -1084,7 +1086,7 @@ impl App {
         }
         ui.add_space(8.0);
         ui.label(RichText::new(self.t("Atributos e fisioterapia", "Attributes and physios")).strong().size(15.0).color(VERDE()));
-        for k in ["profile_buttons", "assistant_button", "status_tags_fix", "staff_contract_view", "attribute_freeze", "attribute_freeze_players", "attribute_freeze_clubs", "attribute_freeze_age", "attribute_freeze_positions", "attribute_freeze_sides", "attribute_freeze_squad", "keep_attributes_over_20", "physio_heal_cap"] {
+        for k in ["profile_buttons", "boost_screen", "assistant_button", "status_tags_fix", "staff_contract_view", "attribute_freeze", "attribute_freeze_players", "attribute_freeze_clubs", "attribute_freeze_age", "attribute_freeze_positions", "attribute_freeze_sides", "attribute_freeze_squad", "keep_attributes_over_20", "physio_heal_cap"] {
             self.controle(ui, k, true);
         }
         ui.add_space(8.0);
@@ -1524,7 +1526,7 @@ impl App {
         ui.label(RichText::new(self.t("Efetivar os cinzentos do seu clube", "Making your club's grey players permanent")).strong().size(15.0).color(VERDE()));
         self.controle(ui, "grey_signing", true);
         let efetivar = self.ligado("grey_signing");
-        for k in ["grey_signing_months", "grey_signing_wage", "grey_signing_per_week"] {
+        for k in ["grey_signing_months", "grey_signing_wage", "grey_signing_level", "grey_signing_per_week"] {
             self.controle(ui, k, efetivar);
         }
         ui.add_space(10.0);
