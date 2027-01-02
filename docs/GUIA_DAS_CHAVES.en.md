@@ -544,6 +544,12 @@ The surprise's largest bonus: how far above the club's level, at most, the surpr
 
 Values: from 0 to 200 (whole number). Default: `35`.
 
+### Grey players' level — `grey_players_level`
+
+How much of the club's level a grey player gets: 1.0 = all of it; 0.8 = 80%; reputation = all of it up to reputation 5000, then less, down to 70% at 10000.
+
+Values: a number from 0.3 to 1.5, or `reputation`. Default: `1.0`.
+
 ### The grey players' names — `grey_players_names`
 
 Nickname: each grey player gets a one-word nickname from the club's nation, and the game shows the nickname instead of the name, as it does for real players; first and second names become one word too. Nicknames already used by a real person in the database are left out, so no famous star is born at a small club. Original: the first and second names the game draws, often compound ones. It applies to grey players at every club; the same club still gets the same grey player in the same place, and a player made permanent keeps his nickname.
@@ -924,8 +930,9 @@ Per attribute (0 = automatic, -1 = leave it alone, else the value):
 - `match_boost_sides`: Only people who play on these sides (15 or more): right, left, centre. Narrows the groups (your team, clubs, everyone); people named in the list are always included. Empty = no filter.
 - `match_boost_squad`: all: both; first: those not in the reserves; reserves: only the reserves.
 - `match_boost_grey`: off: grey players are not included through the groups.
-- `holiday_return`: Ends the holiday by itself: before_match before your team's next match, after_match after it, date on the date below.
-- `holiday_return_match`: Which matches count: competitive, any (friendlies too), league, cup (domestic cups) or continental.
+- `match_boost_competitions`: Only in matches of these competitions (part of the name is enough, separated by commas: intertoto, champions, uefa cup, friendly). Empty: every match.
+- `holiday_return`: Ends the holiday by itself: before_match on the morning of your team's next matchday, after_match right after the match, matchday on the morning of any team's matchday, date on the morning of the date below. A holiday started on a matchday counts from the next one.
+- `holiday_return_match`: Which matches count: competitive, any (friendlies too), league, cup (domestic cups), continental, international (national teams, with their friendlies and under 21s) or intertoto.
 - `holiday_return_date`: Return date, dd/mm/yyyy, for holiday_return = date. It must be after the holiday starts.
 - `holiday_screen`: on: the game's "Go on holiday ?" screen gets rows for when to return, the type of match, and the competition or date. What you pick there is written to tweaks.cfg.
 - `holiday_return_competition`: For holiday_return = matchday: only matches of this competition (its name as in the game). Empty: any competition of the holiday_return_match type.
@@ -950,6 +957,7 @@ Freeze, boost, the physio cap and holiday return are read again when tweaks.cfg 
 - `weaken_sides`: Only these sides: right, left, centre. Empty = no filter.
 - `weaken_squad`: all: both; first: those not in the reserves; reserves: only the reserves.
 - `weaken_grey`: off: grey players are not weakened through the groups (clubs, opponents).
+- `weaken_competitions`: Only in matches of these competitions (part of the name is enough, separated by commas: intertoto, champions, uefa cup, friendly). Empty: every match.
 - `weaken_condition`: Condition at kick-off, in %. Below 40 any challenge injures. The player is likely to stay tired after the match and recover over the following days. 0 = leave it.
 - `weaken_morale`: Morale at kick-off, 1 to 20. 0 = leave it.
 - `weaken_attributes`: Share of every attribute used in the match. Profiles don't change.

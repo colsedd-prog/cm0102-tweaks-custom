@@ -78,7 +78,7 @@ unsafe extern "thiscall" fn attributes(player: usize) {
 unsafe fn boost(player: usize) {
     read();
     let group = &mut *core::ptr::addr_of_mut!(GROUP);
-    if !group.any() || !group.has(d(player + 0x69), d(player + 0xf9), "match boost") {
+    if !group.any() || !group.in_competition(player) || !group.has(d(player + 0x69), d(player + 0xf9), "match boost") {
         return;
     }
     let own = &*core::ptr::addr_of!(OWN);

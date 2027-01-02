@@ -75,6 +75,7 @@ enum Row {
 
 const SQUADS: &[(&str, &str)] = &[("all", "Both"), ("first", "First team"), ("reserves", "Reserves")];
 const NO_YES: &[(&str, &str)] = &[("off", "No"), ("on", "Yes")];
+const COMPETITIONS: &[(&str, &str)] = &[("", "Every match"), ("intertoto", "Intertoto Cup"), ("champions", "Champions Cup"), ("uefa cup", "UEFA Cup"), ("fa cup", "FA Cup"), ("league cup", "League Cup"), ("friendly", "Friendlies")];
 
 fn rows(tab: usize) -> &'static [Row] {
     match tab {
@@ -85,6 +86,7 @@ fn rows(tab: usize) -> &'static [Row] {
             Row::Choice("Attribute maximums", "match_boost_limits", &[("on", "Applied"), ("off", "Off (up to 120)")]),
             Row::Choice("Squad", "match_boost_squad", SQUADS),
             Row::Choice("Grey players", "match_boost_grey", &[("on", "Included"), ("off", "Left out")]),
+            Row::Choice("Only in", "match_boost_competitions", COMPETITIONS),
             Row::Person,
             Row::Club,
         ],
@@ -103,6 +105,7 @@ fn rows(tab: usize) -> &'static [Row] {
             Row::Number("All attributes %", "weaken_attributes", 5, 10, 100),
             Row::Choice("Squad", "weaken_squad", SQUADS),
             Row::Choice("Grey players", "weaken_grey", &[("on", "Included"), ("off", "Left out")]),
+            Row::Choice("Only in", "weaken_competitions", COMPETITIONS),
             Row::Person,
             Row::Club,
         ],
@@ -120,7 +123,7 @@ fn default_of(key: &str) -> &'static str {
         "weaken_condition" => "65",
         "weaken_morale" => "1",
         "weaken_attributes" => "100",
-        k if k.ends_with("_players") || k.ends_with("_clubs") => "",
+        k if k.ends_with("_players") || k.ends_with("_clubs") || k.ends_with("_competitions") => "",
         _ => "0",
     }
 }
@@ -270,7 +273,7 @@ unsafe fn list_key(clubs: bool) -> String {
 
 unsafe fn general() {
     let (light, yellow) = (colour(0xae3154), colour(0xaebdec));
-    let a = Area::new([120, 182, 770, 407], &[42, 9, 24, 9, 16], 9);
+    let a = Area::new([120, 182, 770, 407], &[42, 9, 24, 9, 16], 10);
     let person = (*core::ptr::addr_of!(PERSON)).as_ref();
     for (r, row) in rows(SHOWN_TAB).iter().enumerate() {
         let line = |label: &str, text: &str| {
@@ -280,7 +283,8 @@ unsafe fn general() {
         match row {
             Row::Choice(label, key, pairs) => {
                 let v = get(key);
-                line(label, pairs.iter().find(|p| p.0 == v).map_or(pairs[0].1, |p| p.1));
+                let unknown = if key.ends_with("_competitions") && !v.is_empty() { v.as_str() } else { pairs[0].1 };
+                line(label, pairs.iter().find(|p| p.0 == v).map_or(unknown, |p| p.1));
             }
             Row::Number(label, key, ..) => {
                 line(label, &get(key));
@@ -304,7 +308,7 @@ unsafe fn general() {
             }
         }
     }
-    a.text(0, 8, yellow, "Chosen (click to remove)");
+    a.text(0, 9, yellow, "Chosen (click to remove)");
     let players = entries(&get(&list_key(false)));
     let clubs = entries(&get(&list_key(true)));
     let all: Vec<(u16, usize, &String)> = players.iter().enumerate().map(|(i, e)| (DROP_PLAYER, i, e))
@@ -421,7 +425,8 @@ unsafe fn general_row(r: usize, direction: i32) {
     match rows(SHOWN_TAB).get(r) {
         Some(Row::Choice(_, key, pairs)) => {
             let v = get(key);
-            let i = pairs.iter().position(|p| p.0 == v).map_or(1, |i| (i + 1) % pairs.len());
+            let unknown = if key.ends_with("_competitions") && !v.is_empty() { 0 } else { 1 };
+            let i = pairs.iter().position(|p| p.0 == v).map_or(unknown, |i| (i + 1) % pairs.len());
             put(key, pairs[i].0.to_string());
         }
         Some(&Row::Number(_, key, step, min, max)) if direction != 0 => {

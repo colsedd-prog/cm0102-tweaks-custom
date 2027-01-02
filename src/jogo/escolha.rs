@@ -151,12 +151,13 @@ pub(crate) struct Group {
     sides: u8,
     squad: u8, // 0 both, 1 first team, 2 reserves
     grey: bool,
+    competitions: Vec<String>, // boost and weaken: only in matches of these ("" = every match)
     reported: Vec<usize>,
 }
 
 impl Group {
     pub(crate) const fn new() -> Group {
-        Group { human: false, all: false, clubs: Vec::new(), players: Vec::new(), age: None, positions: 0, sides: 0, squad: 0, grey: true, reported: Vec::new() }
+        Group { human: false, all: false, clubs: Vec::new(), players: Vec::new(), age: None, positions: 0, sides: 0, squad: 0, grey: true, competitions: Vec::new(), reported: Vec::new() }
     }
 
     /// Takes one of this group's list and filter keys; anything else is ignored.
@@ -169,6 +170,7 @@ impl Group {
             "match_boost_sides" | "attribute_freeze_sides" | "weaken_sides" => self.sides = sides(v),
             "match_boost_squad" | "attribute_freeze_squad" | "weaken_squad" => self.squad = match v { "first" => 1, "reserves" => 2, _ => 0 },
             "match_boost_grey" | "weaken_grey" => self.grey = v != "off",
+            "match_boost_competitions" | "weaken_competitions" => self.competitions = names(v),
             _ => {}
         }
     }
@@ -222,6 +224,23 @@ impl Group {
             registro::linha(&format!("{label}: matched {full} {common} [{id}] (age {age}, {})", if club.0.is_empty() { "no club" } else { &club.0 }));
         }
         found
+    }
+
+    /// Is the match this match player is in one of `competitions`? Part of a name is enough ("intertoto").
+    pub(crate) unsafe fn in_competition(&self, player: usize) -> bool {
+        if self.competitions.is_empty() {
+            return true;
+        }
+        // match player +0x19e: the engine; engine +0x4792: its fixture; fixture +0: the competition id
+        let engine = d(player + 0x19e);
+        let fixture = if engine < 0x10000 { 0 } else { d(engine + 0x4792) };
+        if fixture < 0x10000 {
+            return false;
+        }
+        let (id, table) = (d(fixture) as i32, d(0xae23d0));
+        let name = if id < 0 || table < 0x10000 { String::new() } else { text(table + 107 * id as usize + 4, 50) };
+        let friendly = matches!(*((fixture + 0x3a) as *const u8), 1 | 9);
+        self.competitions.iter().any(|c| (c == "friendly" && friendly) || name.contains(c.as_str()))
     }
 
     pub(crate) unsafe fn passes(&self, person: usize) -> bool {

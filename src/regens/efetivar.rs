@@ -352,7 +352,7 @@ unsafe fn mediana_dos_salarios(cm: usize, clube: usize, fora: usize) -> Option<i
 /// mundial) saem do CA como a 0x7abac0 faz com o regen.
 unsafe fn nivelar(p: usize, ficha: usize, clube: usize) {
     let rep = w(clube + 0x80) as i32;
-    let base = crate::cinzentos::nivel(clube).unwrap_or(0).max(rep * 16 / 1000 + 20);
+    let base = crate::cinzentos::com_a_parte(crate::cinzentos::nivel(clube).unwrap_or(0).max(rep * 16 / 1000 + 20), rep);
     let idade = idade_de(p);
     let mut ca = (w(ficha + 5) as i32).max(base + sorteio(11) - 5).clamp(1, 200);
     if PELA_IDADE {

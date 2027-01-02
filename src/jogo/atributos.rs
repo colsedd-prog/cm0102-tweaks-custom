@@ -109,7 +109,6 @@ unsafe extern "C" fn daily() {
     for before in &kept {
         restore(before);
     }
-    volta::day();
 }
 
 unsafe extern "thiscall" fn training(this: usize, person: usize, deltas: usize) {

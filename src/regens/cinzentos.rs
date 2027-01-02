@@ -11,6 +11,13 @@ pub static mut REGISTRAR: bool = false;
 /// grey_players_surprise: (chance %, bônus mínimo, bônus máximo). A surpresa sai do mesmo `rand` semeado por clube e
 /// grupo, então o cinzento-surpresa é o mesmo a cada partida enquanto a vaga existir.
 pub static mut SURPRESA: (i32, i32, i32) = (2, 15, 35);
+/// grey_players_level: the share of the club's level (1.0 = all of it); negative = by reputation.
+pub static mut PARTE: f64 = 1.0;
+
+/// grey_players_level = reputation: all of the level up to reputation 5000, then down to 70% at 10000.
+fn pela_reputacao(rep: i32) -> f64 {
+    1.0 - 0.3 * ((rep - 5000).clamp(0, 5000) as f64 / 5000.0)
+}
 /// grey_players_template = level: o molde dos atributos pelo nível (`molde_do_nivel`), chamado depois de
 /// `create_virtual_player` pelo desvio de efetivar.rs.
 pub static mut MOLDE: bool = false;
@@ -90,10 +97,17 @@ unsafe fn base(clube: usize) -> (i32, &'static str) {
     let selecao: unsafe extern "C" fn(usize) -> i32 = core::mem::transmute(0x53b900usize);
     let rep = w(clube + 0x80) as i32;
     let pela_rep = if selecao(clube) != 0 { rep / 100 + 40 } else { rep * 16 / 1000 + 20 };
-    match nivel(clube) {
+    let (nivel, fonte) = match nivel(clube) {
         Some(n) if n >= pela_rep => (n, "squad"),
         _ => (pela_rep, "reputation"),
-    }
+    };
+    (com_a_parte(nivel, rep), fonte)
+}
+
+/// The level after grey_players_level.
+pub(crate) unsafe fn com_a_parte(nivel: i32, rep: i32) -> i32 {
+    let parte = if PARTE < 0.0 { pela_reputacao(rep) } else { PARTE };
+    (nivel as f64 * parte).round() as i32
 }
 
 /// A surpresa não fica gravada: é o cinzento com o CA acima do nível em pelo menos o bônus mínimo (e acima da faixa

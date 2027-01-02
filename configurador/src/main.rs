@@ -131,6 +131,8 @@ fn original_de(nome: &str) -> Option<&'static str> {
         "attribute_freeze_squad" | "match_boost_squad" => "all",
         "match_boost_age" | "match_boost_positions" | "match_boost_sides" | "holiday_return_date" => "",
         "match_boost_grey" | "weaken_grey" => "on",
+        "match_boost_competitions" | "weaken_competitions" => "",
+        "grey_players_level" => "1.0",
         "weaken_opponents" => "off",
         "weaken_clubs" | "weaken_players" | "weaken_age" | "weaken_positions" | "weaken_sides" => "",
         "weaken_squad" => "all",
@@ -1091,12 +1093,12 @@ impl App {
         }
         ui.add_space(8.0);
         ui.label(RichText::new(self.t("Enfraquecer adversários", "Weaken other teams")).strong().size(15.0).color(VERDE()));
-        for k in ["weaken_opponents", "weaken_clubs", "weaken_players", "weaken_condition", "weaken_morale", "weaken_attributes", "weaken_squad", "weaken_grey", "weaken_age", "weaken_positions", "weaken_sides"] {
+        for k in ["weaken_opponents", "weaken_clubs", "weaken_players", "weaken_condition", "weaken_morale", "weaken_attributes", "weaken_squad", "weaken_grey", "weaken_competitions", "weaken_age", "weaken_positions", "weaken_sides"] {
             self.controle(ui, k, true);
         }
         ui.add_space(8.0);
         ui.label(RichText::new(self.t("Reforço na partida", "Match boost")).strong().size(15.0).color(VERDE()));
-        for k in ["match_boost", "match_boost_players", "match_boost_clubs", "match_boost_age", "match_boost_positions", "match_boost_sides", "match_boost_squad", "match_boost_grey", "match_boost_value", "match_boost_mode", "match_boost_limits"] {
+        for k in ["match_boost", "match_boost_players", "match_boost_clubs", "match_boost_age", "match_boost_positions", "match_boost_sides", "match_boost_squad", "match_boost_grey", "match_boost_competitions", "match_boost_value", "match_boost_mode", "match_boost_limits"] {
             self.controle(ui, k, true);
         }
         egui::CollapsingHeader::new(self.t("Reforço por atributo", "Boost per attribute")).show(ui, |ui| {
@@ -1519,7 +1521,7 @@ impl App {
         self.controle(ui, "grey_players_names", true);
         ui.add_space(10.0);
         ui.label(RichText::new(self.t("A surpresa", "The surprise")).strong().size(15.0).color(VERDE()));
-        for k in ["grey_players_surprise", "grey_players_surprise_min", "grey_players_surprise_max"] {
+        for k in ["grey_players_surprise", "grey_players_surprise_min", "grey_players_surprise_max", "grey_players_level"] {
             self.controle(ui, k, ativo);
         }
         ui.add_space(10.0);

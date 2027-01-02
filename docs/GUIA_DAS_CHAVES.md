@@ -544,6 +544,12 @@ O maior bônus da surpresa: quanto acima do nível do clube, no máximo, nasce o
 
 Valores: de 0 a 200 (inteiro). Padrão: `35`.
 
+### Nível dos cinzentos — `grey_players_level`
+
+Quanto do nível do clube o cinzento recebe: 1.0 = todo; 0.8 = 80%; reputation = todo até a reputação 5000, depois menos, até 70% em 10000.
+
+Valores: um número de 0.3 a 1.5, ou `reputation`. Padrão: `1.0`.
+
 ### O nome dos cinzentos — `grey_players_names`
 
 Apelido: cada cinzento ganha um apelido de uma palavra da nação do clube (Bruninho, Thiaguinho, Murilo), e o jogo mostra o apelido no lugar do nome, como faz com os jogadores reais; nome e sobrenome também passam a ser de uma palavra. Ficam de fora os apelidos que alguma pessoa real do banco já usa, para não nascer um craque famoso num clube pequeno. Original: o nome e o sobrenome que o jogo sorteia, muitas vezes compostos (Geovane Antonio Rodrigues Nunes). Vale para os cinzentos de todos os clubes; o mesmo clube continua recebendo o mesmo cinzento na mesma vaga, e o efetivado leva o apelido.
@@ -924,8 +930,9 @@ Por atributo (0 = automático, -1 = não mexer, senão o valor):
 - `match_boost_sides`: Só quem joga nestes lados (15 ou mais): right, left, centre. Restringe os grupos (seu time, clubes, todos); quem está na lista de nomes entra sempre. Vazio = sem filtro.
 - `match_boost_squad`: all: os dois; first: quem não está nos reservas; reserves: só os reservas.
 - `match_boost_grey`: off: jogadores cinzentos não entram pelos grupos.
-- `holiday_return`: Encerra as férias sozinho: before_match antes da próxima partida do seu time, after_match depois dela, date na data abaixo.
-- `holiday_return_match`: Que partidas contam: competitive (oficiais), any (amistosos também), league, cup (copas nacionais) ou continental.
+- `match_boost_competitions`: Só nas partidas destas competições (parte do nome basta, separadas por vírgulas: intertoto, champions, uefa cup, friendly). Vazio: todas.
+- `holiday_return`: Encerra as férias sozinho: before_match na manhã do dia da próxima partida do seu time, after_match logo depois dela, matchday na manhã de um dia de jogo de qualquer time, date na manhã da data abaixo. Férias começadas num dia de jogo contam a partir do jogo seguinte.
+- `holiday_return_match`: Que partidas contam: competitive (oficiais), any (amistosos também), league, cup (copas nacionais), continental, international (seleções, amistosos e sub-21 delas) ou intertoto.
 - `holiday_return_date`: Data da volta, dd/mm/aaaa, para holiday_return = date. Precisa ser depois do início das férias.
 - `holiday_screen`: on: a tela "Vai sair de férias?" do jogo ganha as linhas de retorno: quando voltar, o tipo de partida, a competição ou a data. O que se escolhe ali é gravado no tweaks.cfg.
 - `holiday_return_competition`: Para holiday_return = matchday: só os jogos desta competição (o nome como no jogo). Vazio: qualquer competição do tipo de holiday_return_match.
@@ -950,6 +957,7 @@ Congelamento, reforço, limite do fisioterapeuta e volta das férias são relido
 - `weaken_sides`: Só estes lados: right, left, centre. Vazio = sem filtro.
 - `weaken_squad`: all: os dois; first: quem não está nos reservas; reserves: só os reservas.
 - `weaken_grey`: off: jogadores cinzentos não são enfraquecidos pelos grupos (clubes, adversários).
+- `weaken_competitions`: Só nas partidas destas competições (parte do nome basta, separadas por vírgulas: intertoto, champions, uefa cup, friendly). Vazio: todas.
 - `weaken_condition`: Condição no começo da partida, em %. Abaixo de 40 há lesão em qualquer dividida. Depois do jogo o jogador fica cansado e se recupera com os dias. 0 = não mudar.
 - `weaken_morale`: Moral no começo da partida, de 1 a 20. 0 = não mudar.
 - `weaken_attributes`: Porcentagem de cada atributo usado na partida. O perfil não muda.

@@ -75,7 +75,7 @@ unsafe fn human(club: usize) -> bool {
 /// Is this match player one to weaken?
 unsafe fn chosen(player: usize) -> bool {
     let group = &mut *core::ptr::addr_of_mut!(GROUP);
-    if !group.any() && !OPPONENTS {
+    if !group.any() && !OPPONENTS || !group.in_competition(player) {
         return false;
     }
     let (person, club) = (d(player + 0x69), d(player + 0xf9));

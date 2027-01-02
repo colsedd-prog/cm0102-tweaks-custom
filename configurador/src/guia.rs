@@ -260,13 +260,25 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "off: jogadores cinzentos não entram pelos grupos.",
             "off: grey players are not included through the groups.",
         ),
+        "grey_players_level" => (
+            "Quanto do nível do clube o cinzento recebe: 1.0 = todo; 0.8 = 80%; reputation = todo até a reputação 5000, depois menos, até 70% em 10000.",
+            "How much of the club's level a grey player gets: 1.0 = all of it; 0.8 = 80%; reputation = all of it up to reputation 5000, then less, down to 70% at 10000.",
+        ),
+        "match_boost_competitions" => (
+            "Só nas partidas destas competições (parte do nome basta, separadas por vírgulas: intertoto, champions, uefa cup, friendly). Vazio: todas.",
+            "Only in matches of these competitions (part of the name is enough, separated by commas: intertoto, champions, uefa cup, friendly). Empty: every match.",
+        ),
+        "weaken_competitions" => (
+            "Só nas partidas destas competições (parte do nome basta, separadas por vírgulas: intertoto, champions, uefa cup, friendly). Vazio: todas.",
+            "Only in matches of these competitions (part of the name is enough, separated by commas: intertoto, champions, uefa cup, friendly). Empty: every match.",
+        ),
         "holiday_return" => (
-            "Encerra as férias sozinho: before_match antes da próxima partida do seu time, after_match depois dela, date na data abaixo.",
-            "Ends the holiday by itself: before_match before your team's next match, after_match after it, date on the date below.",
+            "Encerra as férias sozinho: before_match na manhã do dia da próxima partida do seu time, after_match logo depois dela, matchday na manhã de um dia de jogo de qualquer time, date na manhã da data abaixo. Férias começadas num dia de jogo contam a partir do jogo seguinte.",
+            "Ends the holiday by itself: before_match on the morning of your team's next matchday, after_match right after the match, matchday on the morning of any team's matchday, date on the morning of the date below. A holiday started on a matchday counts from the next one.",
         ),
         "holiday_return_match" => (
-            "Que partidas contam: competitive (oficiais), any (amistosos também), league, cup (copas nacionais) ou continental.",
-            "Which matches count: competitive, any (friendlies too), league, cup (domestic cups) or continental.",
+            "Que partidas contam: competitive (oficiais), any (amistosos também), league, cup (copas nacionais), continental, international (seleções, amistosos e sub-21 delas) ou intertoto.",
+            "Which matches count: competitive, any (friendlies too), league, cup (domestic cups), continental, international (national teams, with their friendlies and under 21s) or intertoto.",
         ),
         "holiday_return_date" => (
             "Data da volta, dd/mm/aaaa, para holiday_return = date. Precisa ser depois do início das férias.",

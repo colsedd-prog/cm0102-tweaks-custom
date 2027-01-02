@@ -1,7 +1,9 @@
 //! `holiday_return`, `holiday_return_match`, `holiday_return_date`: ends a human manager's holiday before or after a
 //! match of his team, or on a date. Read again whenever tweaks.cfg is saved.
 //!
-//! The check runs once per game day, from the daily staff update (see atributos.rs).
+//! The check runs after each slice of the day (morning, afternoon, evening), just before the game's human turn:
+//! the holiday ends on the morning of the matchday, or right after the match. The original only hands a manager a
+//! turn once a week or on urgent news, so ending the holiday also asks for a full turn now.
 
 use super::*;
 
@@ -12,10 +14,15 @@ const SET_ON_HOLIDAY: usize = 0x5fd2f0;
 const START_CALLS: [usize; 3] = [0x7624ca, 0x76254c, 0x7625d1]; // where a holiday is started
 const STAFF_TABLE: usize = 0xae23bc;
 const STAFF_COUNT: usize = 0xae2364;
+const TURN_CALL: usize = 0x5cdbf9; // the day loop's first call of game_run_human_turn
+const HUMAN_TURN: usize = 0x5cde40;
+const SLICE: usize = 0xae2c88; // byte: the slice of the day being processed, 0 to 2
+const KEY_NATIONS: usize = 0xb64738; // byte: how many lists each calendar slot has (0 and 1: national teams)
+const INTERTOTO: usize = 0x9cf6f8; // the Intertoto Cup's competition id
 
 static mut WATCH: escolha::Watch = escolha::Watch::new();
 static mut MODE: u8 = 0; // 0 off, 1 before a match, 2 after a match, 3 on a date, 4 a matchday of any team
-static mut MATCH: u8 = 1; // 0 any, 1 competitive, 2 league, 3 cup, 4 continental
+static mut MATCH: u8 = 1; // 0 any, 1 competitive, 2 league, 3 cup, 4 continental, 5 international, 6 Intertoto
 static mut DATE: Option<(u16, u16)> = None; // (year, day of year from 0)
 static mut COMPETITION: String = String::new(); // matchday: only this competition (lower case, "" = any)
 static mut SCREEN: bool = false; // holiday_screen: the rows on "Go on holiday ?"
@@ -44,7 +51,7 @@ unsafe fn read() {
     for (k, v) in &pairs {
         match k.as_str() {
             "holiday_return" => MODE = match v.as_str() { "before_match" => 1, "after_match" => 2, "date" => 3, "matchday" => 4, _ => 0 },
-            "holiday_return_match" => MATCH = match v.as_str() { "any" => 0, "league" => 2, "cup" => 3, "continental" => 4, _ => 1 },
+            "holiday_return_match" => MATCH = match v.as_str() { "any" => 0, "league" => 2, "cup" => 3, "continental" => 4, "international" => 5, "intertoto" => 6, _ => 1 },
             "holiday_return_date" => DATE = date(v),
             "holiday_return_competition" => COMPETITION = v.to_lowercase(),
             "holiday_screen" => SCREEN = v == "on",
@@ -56,14 +63,17 @@ unsafe fn read() {
     }
 }
 
-/// The fixture's category is one the settings ask for.
-fn wanted(category: u8, filter: u8) -> bool {
-    match filter {
+/// The fixture is of the type the settings ask for.
+unsafe fn wanted(fixture: usize) -> bool {
+    let category = b(fixture + 0x3a) as u8;
+    match MATCH {
         0 => true,
         1 => category != 1 && category != 9,
         2 => matches!(category, 2 | 5),
         3 => matches!(category, 4 | 6),
-        _ => matches!(category, 7 | 8 | 23),
+        4 => matches!(category, 7 | 8 | 23),
+        5 => matches!(category, 9 | 10), // national teams, friendlies and under 21s too
+        _ => d(fixture) == d(INTERTOTO),
     }
 }
 
@@ -81,7 +91,7 @@ unsafe fn matches_between(club: usize, from: (u16, u16), to: (u16, u16)) -> (u32
     let mut node = d(list + 2) as usize; // head; a node is data (+0) and next (+6)
     while node >= 0x10000 {
         let fixture = d(node) as usize;
-        if fixture >= 0x10000 && wanted(b(fixture + 0x3a) as u8, MATCH) {
+        if fixture >= 0x10000 && wanted(fixture) {
             if b(fixture + 0x43) as u8 == 0xff {
                 unplayed += 1;
             } else {
@@ -155,10 +165,10 @@ unsafe fn everyones(day: (u16, u16)) -> Vec<usize> {
         return found;
     }
     for slice in 0..3 {
-        for kind in 0..8 {
+        for kind in 0..(b(KEY_NATIONS) as u8 as u32).min(64) {
             let list = calendar(fixtures, day.0 as u32, day.1 as u32, slice, kind);
             if list >= 0x10000 {
-                found.extend(walk(list).into_iter().filter(|&f| b(f + 0x43) as u8 == 0xff && wanted(b(f + 0x3a) as u8, MATCH)));
+                found.extend(walk(list).into_iter().filter(|&f| b(f + 0x43) as u8 == 0xff && wanted(f)));
             }
         }
     }
@@ -176,9 +186,46 @@ unsafe fn competition_name(fixture: usize) -> String {
     core::slice::from_raw_parts(name as *const u8, 50).iter().take_while(|&&c| c != 0).map(|&c| c as char).collect()
 }
 
-unsafe fn matchday(today: (u16, u16), tomorrow: (u16, u16)) -> bool {
+/// An unplayed match of the slot right after `slice` of `today`: the rest of today, or tomorrow morning.
+fn next_slot(fixture_day: (u16, u16), fixture_slice: u8, today: (u16, u16), slice: u8) -> bool {
+    if fixture_day == today { fixture_slice > slice } else { slice >= 2 && fixture_slice == 0 }
+}
+
+/// A match of any team (of the chosen competition) is about to be played.
+unsafe fn matchday(today: (u16, u16), slice: u8, since: (u16, u16)) -> bool {
     let only = &*core::ptr::addr_of!(COMPETITION);
-    [today, tomorrow].iter().any(|&day| everyones(day).iter().any(|&f| only.is_empty() || competition_name(f).to_lowercase() == *only))
+    [today, after(today, 1)].iter().any(|&day| {
+        day > since && everyones(day).iter().any(|&f| next_slot(day, b(f + 0x3f) as u8, today, slice) && (only.is_empty() || competition_name(f).to_lowercase() == *only))
+    })
+}
+
+/// One of the manager's teams is about to play.
+unsafe fn own_match(teams: &[usize], today: (u16, u16), slice: u8, since: (u16, u16)) -> bool {
+    [today, after(today, 1)].iter().any(|&day| {
+        day > since && teams.iter().any(|&team| {
+            fixtures_of(team, day, day).iter().any(|&f| b(f + 0x43) as u8 == 0xff && wanted(f) && next_slot(day, b(f + 0x3f) as u8, today, slice))
+        })
+    })
+}
+
+/// The manager's club, his national team and its under-21s.
+unsafe fn teams_of(manager: usize) -> Vec<usize> {
+    let under21: unsafe extern "C" fn(usize) -> usize = core::mem::transmute(0x53b4f0usize);
+    let mut teams = Vec::new();
+    for offset in [0x39, 0x24] {
+        let team = d(manager + offset) as usize;
+        if team >= 0x10000 {
+            teams.push(team);
+        }
+    }
+    let national = d(manager + 0x24) as usize;
+    if national >= 0x10000 && d(national + 0x53) as usize >= 0x10000 {
+        let young = under21(d(national + 0x53) as usize);
+        if young >= 0x10000 {
+            teams.push(young);
+        }
+    }
+    teams
 }
 
 /// The competitions of the wanted type with a match in the next 90 days, soonest first.
@@ -273,7 +320,7 @@ unsafe fn rows() {
             click(second, 2 + i, t, 3 + i);
         }
     } else if MODE != 0 {
-        click(first, 2, match MATCH { 0 => "Any match", 2 => "League", 3 => "Domestic cup", 4 => "Continental", _ => "Competitive" }, 1);
+        click(first, 2, match MATCH { 0 => "Any match", 2 => "League", 3 => "Domestic cup", 4 => "Continental", 5 => "International / U21", 6 => "Intertoto Cup", _ => "Competitive" }, 1);
         if MODE == 4 {
             static WIDE: [u8; 2] = [22, 78];
             let second = row(496, &WIDE);
@@ -291,9 +338,9 @@ unsafe fn pressed(data: usize) {
             save("holiday_return", ["off", "before_match", "after_match", "date", "matchday"][MODE as usize]);
         }
         1 => {
-            MATCH = (MATCH + 1) % 5;
+            MATCH = (MATCH + 1) % 7;
             (*core::ptr::addr_of_mut!(COMPETITION)).clear();
-            save("holiday_return_match", ["any", "competitive", "league", "cup", "continental"][MATCH as usize]);
+            save("holiday_return_match", ["any", "competitive", "league", "cup", "continental", "international", "intertoto"][MATCH as usize]);
             save("holiday_return_competition", "");
         }
         2 => {
@@ -353,15 +400,16 @@ unsafe fn install_screen() {
     crate::FlushInstructionCache(crate::GetCurrentProcess(), SHOW_CALL as *const c_void, 10);
 }
 
-/// Looks at every human manager; `decide` is false at the moment a holiday starts.
-unsafe fn look(decide: bool) {
+/// Looks at every human manager; `decide` is false at the moment a holiday starts. True if a holiday ended.
+unsafe fn look(decide: bool) -> bool {
     read();
     let humans = d(HUMANS) as usize;
     if humans < 0x10000 {
-        return;
+        return false;
     }
+    let mut ended = false;
     let today = (w(0xae2c92) as u16, w(0xae2c90) as u16);
-    let tomorrow = if today.1 >= 364 { (today.0 + 1, 0) } else { (today.0, today.1 + 1) };
+    let slice = b(SLICE) as u8;
     let (records, count) = (d(humans) as usize, (d(humans + 4) as usize).min(16));
     for i in 0..count {
         let on = records >= 0x10000 && d(records + i * 0xa6ef + 0x9a01) != 0;
@@ -370,39 +418,43 @@ unsafe fn look(decide: bool) {
             continue;
         }
         let manager = d(STAFF_TABLE) as usize + 0x6e * (d(STAFF_COUNT) as usize - 16 + i);
-        let mut team = d(manager + 0x39) as usize;
-        if team < 0x10000 {
-            team = d(manager + 0x24) as usize; // no club: the national team
-        }
-        let has_team = team >= 0x10000;
+        let teams = teams_of(manager);
+        let played = |from| teams.iter().map(|&team| matches_between(team, from, today).0).sum::<u32>();
         let since = match SINCE[i] {
             Some(since) => since,
             None => {
-                let played = if has_team { matches_between(team, today, today).0 } else { 0 };
-                SINCE[i] = Some((today, played));
-                (today, played)
+                let since = (today, played(today));
+                SINCE[i] = Some(since);
+                since
             }
         };
         if !decide {
             continue;
         }
         let back = match MODE {
-            1 => has_team && matches_between(team, today, tomorrow).1 > 0,
-            2 => has_team && matches_between(team, since.0, today).0 > since.1,
-            4 => matchday(today, tomorrow),
+            1 => own_match(&teams, today, slice, since.0),
+            2 => played(since.0) > since.1,
+            4 => matchday(today, slice, since.0),
             _ => DATE.is_some_and(|date| date > since.0 && today >= date),
         };
         if back {
             ferias::end_holiday(manager);
             SINCE[i] = None;
-            registro::linha(&format!("holiday_return: holiday ended on day {} of {}", today.1, today.0));
+            ended = true;
+            registro::linha(&format!("holiday_return: holiday ended on day {} of {}, slice {slice}", today.1, today.0));
         }
     }
+    ended
 }
 
-/// Once per game day.
-pub(crate) unsafe fn day() {
-    look(true);
+/// game_run_human_turn (cdecl, the date of the next weekly turn), after each slice of the day.
+unsafe extern "C" fn turn(next: usize) -> u32 {
+    if look(true) {
+        // today is the weekly turn: every human manager gets his screen, and the game stops there
+        core::ptr::write_unaligned(next as *mut u32, d(0xae2c90) as u32);
+    }
+    let original: unsafe extern "C" fn(usize) -> u32 = core::mem::transmute(HUMAN_TURN);
+    original(next)
 }
 
 /// set_on_holiday (thiscall, holiday, manager, ret 8) at the calls that start a holiday.
@@ -415,6 +467,11 @@ unsafe extern "thiscall" fn start(this: usize, holiday: u32, manager: usize) {
 pub(crate) unsafe fn instalar() {
     install_screen();
     read();
+    if chamada::vai_para(TURN_CALL, HUMAN_TURN) {
+        chamada::trocar(TURN_CALL, turn as *const () as usize);
+    } else {
+        registro::linha("holiday_return: the day loop differs from 3.9.68; off");
+    }
     if START_CALLS.iter().all(|&at| chamada::vai_para(at, SET_ON_HOLIDAY)) {
         for at in START_CALLS {
             chamada::trocar(at, start as *const () as usize);
