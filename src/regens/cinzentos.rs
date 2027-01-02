@@ -14,9 +14,15 @@ pub static mut SURPRESA: (i32, i32, i32) = (2, 15, 35);
 /// grey_players_level: the share of the club's level (1.0 = all of it); negative = by reputation.
 pub static mut PARTE: f64 = 1.0;
 
-/// grey_players_level = reputation: all of the level up to reputation 5000, then down to 70% at 10000.
-fn pela_reputacao(rep: i32) -> f64 {
-    1.0 - 0.3 * ((rep - 5000).clamp(0, 5000) as f64 / 5000.0)
+/// grey_players_reputation_from / _to / _min: where the reduction starts, where it ends and the share left there.
+pub static mut REP_DE: i32 = 5000;
+pub static mut REP_ATE: i32 = 10000;
+pub static mut REP_MIN: f64 = 0.7;
+
+/// grey_players_level = reputation: all of the level up to REP_DE, then down in a straight line to REP_MIN at REP_ATE.
+unsafe fn pela_reputacao(rep: i32) -> f64 {
+    let largura = (REP_ATE - REP_DE).max(1);
+    1.0 - (1.0 - REP_MIN) * ((rep - REP_DE).clamp(0, largura) as f64 / largura as f64)
 }
 /// grey_players_template = level: o molde dos atributos pelo nível (`molde_do_nivel`), chamado depois de
 /// `create_virtual_player` pelo desvio de efetivar.rs.

@@ -124,6 +124,22 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "on: a tela \"Vai sair de férias?\" do jogo ganha as linhas de retorno: quando voltar, o tipo de partida, a competição ou a data. O que se escolhe ali é gravado no tweaks.cfg.",
             "on: the game's \"Go on holiday ?\" screen gets rows for when to return, the type of match, and the competition or date. What you pick there is written to tweaks.cfg.",
         ),
+        "grey_players_reputation_from" => (
+            "Para grey_players_level = reputation: até esta reputação o cinzento recebe o nível todo.",
+            "For grey_players_level = reputation: up to this reputation a grey player gets all of the level.",
+        ),
+        "grey_players_reputation_to" => (
+            "Nesta reputação ou acima, o cinzento recebe só a parte de grey_players_reputation_min; entre as duas, em linha reta.",
+            "At this reputation and above, a grey player gets only grey_players_reputation_min of the level; between the two, a straight line.",
+        ),
+        "grey_players_reputation_min" => (
+            "A parte do nível que sobra na reputação mais alta: 0.7 = 70%.",
+            "The share of the level left at the top reputation: 0.7 = 70%.",
+        ),
+        "holiday_return_qualifiers" => (
+            "on: partidas de fases preliminares e eliminatórias (Liga dos Campeões, Copa UEFA, Copa do Mundo...) também contam, qualquer que seja o tipo de holiday_return_match.",
+            "on: preliminary and qualifying round matches (Champions League, UEFA Cup, World Cup...) count too, whatever holiday_return_match says.",
+        ),
         "holiday_return_competition" => (
             "Para holiday_return = matchday: só os jogos desta competição (o nome como no jogo). Vazio: qualquer competição do tipo de holiday_return_match.",
             "For holiday_return = matchday: only matches of this competition (its name as in the game). Empty: any competition of the holiday_return_match type.",
@@ -261,8 +277,8 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "off: grey players are not included through the groups.",
         ),
         "grey_players_level" => (
-            "Quanto do nível do clube o cinzento recebe: 1.0 = todo; 0.8 = 80%; reputation = todo até a reputação 5000, depois menos, até 70% em 10000.",
-            "How much of the club's level a grey player gets: 1.0 = all of it; 0.8 = 80%; reputation = all of it up to reputation 5000, then less, down to 70% at 10000.",
+            "Quanto do nível do clube o cinzento recebe: 1.0 = todo; 0.8 = 80%; reputation = menos nos clubes grandes, pelas três chaves da reputação.",
+            "How much of the club's level a grey player gets: 1.0 = all of it; 0.8 = 80%; reputation = less at big clubs, by the three reputation keys.",
         ),
         "match_boost_competitions" => (
             "Só nas partidas destas competições (parte do nome basta, separadas por vírgulas: intertoto, champions, uefa cup, friendly). Vazio: todas.",
@@ -277,8 +293,8 @@ pub fn ajuda(chave: &str) -> (&'static str, &'static str) {
             "Ends the holiday by itself: before_match on the morning of your team's next matchday, after_match right after the match, matchday on the morning of any team's matchday, date on the morning of the date below. A holiday started on a matchday counts from the next one.",
         ),
         "holiday_return_match" => (
-            "Que partidas contam: competitive (oficiais), any (amistosos também), league, cup (copas nacionais), continental, international (seleções, amistosos e sub-21 delas) ou intertoto.",
-            "Which matches count: competitive, any (friendlies too), league, cup (domestic cups), continental, international (national teams, with their friendlies and under 21s) or intertoto.",
+            "Que partidas contam: competitive (oficiais), any (amistosos também), league, cup (copas nacionais), continental, international (seleções, amistosos e sub-21 delas), intertoto, world_club (Mundial de Clubes e Intercontinental) ou national (Copa do Mundo, Eurocopa e outros torneios de seleções, com as eliminatórias).",
+            "Which matches count: competitive, any (friendlies too), league, cup (domestic cups), continental, international (national teams, with their friendlies and under 21s), intertoto, world_club (Club World Championship and Intercontinental Cup) or national (World Cup, European Championship and other national-team tournaments, with their qualifiers).",
         ),
         "holiday_return_date" => (
             "Data da volta, dd/mm/aaaa, para holiday_return = date. Precisa ser depois do início das férias.",

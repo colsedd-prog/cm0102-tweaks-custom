@@ -133,6 +133,9 @@ fn original_de(nome: &str) -> Option<&'static str> {
         "match_boost_grey" | "weaken_grey" => "on",
         "match_boost_competitions" | "weaken_competitions" => "",
         "grey_players_level" => "1.0",
+        "grey_players_reputation_from" => "5000",
+        "grey_players_reputation_to" => "10000",
+        "grey_players_reputation_min" => "0.7",
         "weaken_opponents" => "off",
         "weaken_clubs" | "weaken_players" | "weaken_age" | "weaken_positions" | "weaken_sides" => "",
         "weaken_squad" => "all",
@@ -148,6 +151,7 @@ fn original_de(nome: &str) -> Option<&'static str> {
         "match_boost_limits" => "on",
         "holiday_screen" | "assistant_button" | "staff_contract_view" | "status_tags_fix" => "off",
         "holiday_return_competition" => "",
+        "holiday_return_qualifiers" => "off",
         n if n.starts_with("match_boost_") => "0",
         "loan_list" => "any",
         "regen_ca_min" => "0",
@@ -1108,7 +1112,7 @@ impl App {
         });
         ui.add_space(8.0);
         ui.label(RichText::new(self.t("Férias (o auxiliar)", "Holiday (the assistant)")).strong().size(15.0).color(VERDE()));
-        for k in ["holiday_screen", "holiday_keep_squad", "holiday_sell_listed_only", "holiday_reject_below_asking", "holiday_loan_listed", "holiday_stop_national", "holiday_job_level", "holiday_job_region", "holiday_return", "holiday_return_match", "holiday_return_competition", "holiday_return_date"] {
+        for k in ["holiday_screen", "holiday_keep_squad", "holiday_sell_listed_only", "holiday_reject_below_asking", "holiday_loan_listed", "holiday_stop_national", "holiday_job_level", "holiday_job_region", "holiday_return", "holiday_return_match", "holiday_return_competition", "holiday_return_qualifiers", "holiday_return_date"] {
             self.controle(ui, k, true);
         }
     }
@@ -1521,7 +1525,7 @@ impl App {
         self.controle(ui, "grey_players_names", true);
         ui.add_space(10.0);
         ui.label(RichText::new(self.t("A surpresa", "The surprise")).strong().size(15.0).color(VERDE()));
-        for k in ["grey_players_surprise", "grey_players_surprise_min", "grey_players_surprise_max", "grey_players_level"] {
+        for k in ["grey_players_surprise", "grey_players_surprise_min", "grey_players_surprise_max", "grey_players_level", "grey_players_reputation_from", "grey_players_reputation_to", "grey_players_reputation_min"] {
             self.controle(ui, k, ativo);
         }
         ui.add_space(10.0);

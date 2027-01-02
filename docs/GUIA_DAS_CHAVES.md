@@ -546,9 +546,27 @@ Valores: de 0 a 200 (inteiro). Padrão: `35`.
 
 ### Nível dos cinzentos — `grey_players_level`
 
-Quanto do nível do clube o cinzento recebe: 1.0 = todo; 0.8 = 80%; reputation = todo até a reputação 5000, depois menos, até 70% em 10000.
+Quanto do nível do clube o cinzento recebe: 1.0 = todo; 0.8 = 80%; reputation = menos nos clubes grandes, pelas três chaves da reputação.
 
 Valores: um número de 0.3 a 1.5, ou `reputation`. Padrão: `1.0`.
+
+### Por reputação: redução a partir de — `grey_players_reputation_from`
+
+Para grey_players_level = reputation: até esta reputação o cinzento recebe o nível todo.
+
+Valores: de 0 a 10000. Padrão: `5000`.
+
+### Por reputação: redução total em — `grey_players_reputation_to`
+
+Nesta reputação ou acima, o cinzento recebe só a parte de grey_players_reputation_min; entre as duas, em linha reta.
+
+Valores: de 0 a 10000. Padrão: `10000`.
+
+### Por reputação: parte que sobra — `grey_players_reputation_min`
+
+A parte do nível que sobra na reputação mais alta: 0.7 = 70%.
+
+Valores: de 0.3 a 1.5. Padrão: `0.7`.
 
 ### O nome dos cinzentos — `grey_players_names`
 
@@ -932,10 +950,11 @@ Por atributo (0 = automático, -1 = não mexer, senão o valor):
 - `match_boost_grey`: off: jogadores cinzentos não entram pelos grupos.
 - `match_boost_competitions`: Só nas partidas destas competições (parte do nome basta, separadas por vírgulas: intertoto, champions, uefa cup, friendly). Vazio: todas.
 - `holiday_return`: Encerra as férias sozinho: before_match na manhã do dia da próxima partida do seu time, after_match logo depois dela, matchday na manhã de um dia de jogo de qualquer time, date na manhã da data abaixo. Férias começadas num dia de jogo contam a partir do jogo seguinte.
-- `holiday_return_match`: Que partidas contam: competitive (oficiais), any (amistosos também), league, cup (copas nacionais), continental, international (seleções, amistosos e sub-21 delas) ou intertoto.
+- `holiday_return_match`: Que partidas contam: competitive (oficiais), any (amistosos também), league, cup (copas nacionais), continental, international (seleções, amistosos e sub-21 delas), intertoto, world_club (Mundial de Clubes e Intercontinental) ou national (Copa do Mundo, Eurocopa e outros torneios de seleções, com as eliminatórias).
 - `holiday_return_date`: Data da volta, dd/mm/aaaa, para holiday_return = date. Precisa ser depois do início das férias.
 - `holiday_screen`: on: a tela "Vai sair de férias?" do jogo ganha as linhas de retorno: quando voltar, o tipo de partida, a competição ou a data. O que se escolhe ali é gravado no tweaks.cfg.
 - `holiday_return_competition`: Para holiday_return = matchday: só os jogos desta competição (o nome como no jogo). Vazio: qualquer competição do tipo de holiday_return_match.
+- `holiday_return_qualifiers`: on: partidas de fases preliminares e eliminatórias (Liga dos Campeões, Copa UEFA, Copa do Mundo...) também contam, qualquer que seja o tipo de holiday_return_match.
 - `assistant_button`: on: o botão Clear Squad da tela do elenco vira Assistant: melhor time, time mais em forma, time sub-21 e limpar.
 - `status_tags_fix`: on: a situação do jogador (Unh, Wnt, Bid, Abs) deixa de aparecer como um quadrado vazio na visão de posições. Vale ao abrir o jogo.
 - `grey_signing_level`: squad: o efetivado fica no nível do elenco em qualquer idade. young: menor se jovem, 55% do nível aos 16 anos, cinco pontos a mais por ano, inteiro a partir dos 25; o salário cai na mesma proporção, duas vezes.

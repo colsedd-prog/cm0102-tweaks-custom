@@ -546,9 +546,27 @@ Values: from 0 to 200 (whole number). Default: `35`.
 
 ### Grey players' level — `grey_players_level`
 
-How much of the club's level a grey player gets: 1.0 = all of it; 0.8 = 80%; reputation = all of it up to reputation 5000, then less, down to 70% at 10000.
+How much of the club's level a grey player gets: 1.0 = all of it; 0.8 = 80%; reputation = less at big clubs, by the three reputation keys.
 
 Values: a number from 0.3 to 1.5, or `reputation`. Default: `1.0`.
+
+### By reputation: reduce from — `grey_players_reputation_from`
+
+For grey_players_level = reputation: up to this reputation a grey player gets all of the level.
+
+Values: from 0 to 10000. Default: `5000`.
+
+### By reputation: full reduction at — `grey_players_reputation_to`
+
+At this reputation and above, a grey player gets only grey_players_reputation_min of the level; between the two, a straight line.
+
+Values: from 0 to 10000. Default: `10000`.
+
+### By reputation: share left — `grey_players_reputation_min`
+
+The share of the level left at the top reputation: 0.7 = 70%.
+
+Values: from 0.3 to 1.5. Default: `0.7`.
 
 ### The grey players' names — `grey_players_names`
 
@@ -932,10 +950,11 @@ Per attribute (0 = automatic, -1 = leave it alone, else the value):
 - `match_boost_grey`: off: grey players are not included through the groups.
 - `match_boost_competitions`: Only in matches of these competitions (part of the name is enough, separated by commas: intertoto, champions, uefa cup, friendly). Empty: every match.
 - `holiday_return`: Ends the holiday by itself: before_match on the morning of your team's next matchday, after_match right after the match, matchday on the morning of any team's matchday, date on the morning of the date below. A holiday started on a matchday counts from the next one.
-- `holiday_return_match`: Which matches count: competitive, any (friendlies too), league, cup (domestic cups), continental, international (national teams, with their friendlies and under 21s) or intertoto.
+- `holiday_return_match`: Which matches count: competitive, any (friendlies too), league, cup (domestic cups), continental, international (national teams, with their friendlies and under 21s), intertoto, world_club (Club World Championship and Intercontinental Cup) or national (World Cup, European Championship and other national-team tournaments, with their qualifiers).
 - `holiday_return_date`: Return date, dd/mm/yyyy, for holiday_return = date. It must be after the holiday starts.
 - `holiday_screen`: on: the game's "Go on holiday ?" screen gets rows for when to return, the type of match, and the competition or date. What you pick there is written to tweaks.cfg.
 - `holiday_return_competition`: For holiday_return = matchday: only matches of this competition (its name as in the game). Empty: any competition of the holiday_return_match type.
+- `holiday_return_qualifiers`: on: preliminary and qualifying round matches (Champions League, UEFA Cup, World Cup...) count too, whatever holiday_return_match says.
 - `assistant_button`: on: the squad screen's Clear Squad button becomes Assistant: pick best team, most match-fit team, under-21 team, and clear squad.
 - `status_tags_fix`: on: a player's status (Unh, Wnt, Bid, Abs) no longer shows as an empty square in the position view. Takes effect when the game starts.
 - `grey_signing_level`: squad: the player made permanent is at the squad's level whatever his age. young: less when young, 55% of it at 16, five points more a year, all of it from 25; the wage is cut in the same proportion twice over.

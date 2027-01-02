@@ -84,6 +84,8 @@ pub(crate) struct Regras {
     pub(crate) cinzentos_espalhar: i32,
     /// grey_players_level: a parte do nível (1.0 = todo); negativo = pela reputação.
     pub(crate) cinzentos_parte: f64,
+    /// grey_players_reputation_from, _to, _min: a escala do nível pela reputação.
+    pub(crate) cinzentos_rep: (i32, i32, f64),
     /// grey_players_surprise: a chance (%) de um cinzento nascer acima do nível, de grey_players_surprise_min a _max.
     pub(crate) cinzentos_surpresa: i32,
     pub(crate) cinzentos_surpresa_min: i32,
@@ -144,6 +146,7 @@ pub(crate) const PADRAO: Regras = Regras {
     cinzentos: false,
     cinzentos_espalhar: 10,
     cinzentos_parte: 1.0,
+    cinzentos_rep: (5000, 10000, 0.7),
     cinzentos_surpresa: 2,
     cinzentos_surpresa_min: 15,
     cinzentos_surpresa_max: 35,
@@ -227,6 +230,18 @@ pub(crate) fn ler_regras() -> Regras {
         }
         if k == "grey_players_level" {
             r.cinzentos_parte = if v == "reputation" { -1.0 } else { v.parse::<f64>().map_or(1.0, |x| x.clamp(0.3, 1.5)) };
+            continue;
+        }
+        if k == "grey_players_reputation_from" {
+            r.cinzentos_rep.0 = v.parse::<i32>().map_or(5000, |x| x.clamp(0, 10000));
+            continue;
+        }
+        if k == "grey_players_reputation_to" {
+            r.cinzentos_rep.1 = v.parse::<i32>().map_or(10000, |x| x.clamp(0, 10000));
+            continue;
+        }
+        if k == "grey_players_reputation_min" {
+            r.cinzentos_rep.2 = v.parse::<f64>().map_or(0.7, |x| x.clamp(0.3, 1.5));
             continue;
         }
         if k == "grey_players_template" {
